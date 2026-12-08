@@ -1,0 +1,96 @@
+{{ $content := .Content | replaceRE `(<h[2-4][^>]*>)<a class="anchor" href="#([^"]+)"></a>(.*?)(</h[2-4]>)` `$1$3 <a class="anchor" href="#$2" aria-label="Section link: $2"></a>$4` | safeHTML }}
+{{ $toc := .TableOfContents }}
+{{ $hasOutline := in $toc "<a " }}
+{{ $parts := split (strings.TrimPrefix "/" .Path) "/" }}
+{{ $componentName := "" }}
+{{ $versionLabel := "" }}
+{{ with .FirstSection }}{{ if not .IsHome }}{{ $componentName = .LinkTitle }}{{ end }}{{ end }}
+{{ if ge (len $parts) 2 }}
+  {{ with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) }}
+    {{ if .IsSection }}{{ $versionLabel = .Params.displayVersion | default .LinkTitle }}{{ end }}
+  {{ end }}
+{{ end }}
+<div class="article-layout{{ if $hasOutline }} has-outline{{ end }}">
+  <header class="article-header">
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs">
+        {{ range .Ancestors.Reverse }}
+          <li><a href="{{ .RelPermalink }}">{{ if .IsHome }}<span class="ui-icon icon-house" aria-hidden="true"></span>{{ end }}<span>{{ .LinkTitle }}</span></a></li>
+        {{ end }}
+        <li aria-current="page">{{ .LinkTitle }}</li>
+      </ol>
+    </nav>
+    <h1>{{ .Title }}</h1>
+    {{ if and .IsPage (not .Params.utility) }}
+      {{ with .Description }}<p class="article-description">{{ . }}</p>{{ end }}
+      <div class="article-toolbar-row">
+        <div class="article-meta">
+          <span>Article</span>
+          {{ with $componentName }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}
+          {{ with $versionLabel }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}
+          <span aria-hidden="true">·</span><span>{{ .ReadingTime }} min read</span>
+        </div>
+        <div class="article-tools" hidden>
+          <button type="button" data-page-copy hidden><span class="ui-icon icon-link" aria-hidden="true"></span><span>Copy link</span></button>
+          <button type="button" data-page-print><span class="ui-icon icon-printer" aria-hidden="true"></span><span>Print</span></button>
+          <button type="button" data-reading-view aria-pressed="false"><span class="ui-icon icon-book" aria-hidden="true"></span><span>Reading view</span></button>
+          {{ with site.Params.editBaseURL }}
+            {{ with $.File }}
+              <a class="article-tool-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (replace .Path "\\" "/") }}"><span class="ui-icon icon-edit" aria-hidden="true"></span><span>Edit</span></a>
+            {{ end }}
+          {{ end }}
+          <span class="article-tools-status" role="status" hidden></span>
+        </div>
+      </div>
+    {{ end }}
+    {{ partial "versions.html" . }}
+  </header>
+  {{ if $hasOutline }}
+    <aside class="article-outline" aria-labelledby="page-outline-label">
+      <h2 id="page-outline-label"><span class="ui-icon icon-list" aria-hidden="true"></span><span>In this article</span></h2>
+      <details class="outline-panel" open>
+        <summary><span class="ui-icon icon-list" aria-hidden="true"></span><span>In this article</span><span class="ui-icon icon-chevron-down outline-chevron" aria-hidden="true"></span></summary>
+        {{ replace $toc "<nav id=" "<nav aria-labelledby=\"page-outline-label\" id=" 1 | safeHTML }}
+      </details>
+      <div class="outline-actions">
+        <a class="outline-top-link" href="#page-start"><span class="ui-icon icon-arrow-up" aria-hidden="true"></span>Back to top</a>
+      </div>
+    </aside>
+  {{ end }}
+  <div class="article-body">
+    {{ $content }}
+    {{ if .IsSection }}
+      {{ with .Pages.ByWeight }}
+        <ul class="topics">
+          {{ range . }}
+            <li>
+              <a href="{{ .RelPermalink }}">
+                <span class="topic-title">{{ .LinkTitle }}</span>
+                {{ with .Description }}<span class="topic-desc">{{ . }}</span>{{ end }}
+                <span class="ui-icon icon-arrow-right topic-arrow" aria-hidden="true"></span>
+              </a>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    {{ else }}
+      {{ if site.Params.feedbackEnabled | default true }}
+      <section class="article-feedback" aria-label="Article feedback" hidden>
+        <p class="feedback-prompt">Was this page helpful?</p>
+        <div class="feedback-actions">
+          <button type="button" data-feedback="yes"><span class="ui-icon icon-thumbs-up" aria-hidden="true"></span><span>Yes</span></button>
+          <button type="button" data-feedback="no"><span class="ui-icon icon-thumbs-down" aria-hidden="true"></span><span>No</span></button>
+        </div>
+        <p class="feedback-status" role="status" hidden></p>
+      </section>
+      {{ end }}
+      {{ partial "page-links.html" . }}
+      {{ with site.Params.editBaseURL }}
+        {{ with $.File }}
+          <p class="edit-link"><a href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (replace .Path "\\" "/") }}"><span class="ui-icon icon-edit" aria-hidden="true"></span>Edit this page</a></p>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  </div>
+</div>
+{{ partial "image-preview.html" . }}

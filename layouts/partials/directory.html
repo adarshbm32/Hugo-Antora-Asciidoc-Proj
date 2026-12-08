@@ -1,0 +1,89 @@
+{{ if site.Home.Sections }}
+<nav class="header-nav" aria-label="Primary components">
+  <ul class="header-menu-list">
+    {{ range site.Home.Sections.ByWeight }}
+    <li class="header-menu-item">
+      <details class="header-dropdown">
+        <summary>
+          <span>{{ .LinkTitle }}</span>
+          <span class="ui-icon icon-chevron-down" aria-hidden="true"></span>
+        </summary>
+        <div class="header-dropdown-panel">
+          <div class="header-dropdown-head">
+            <a class="header-dropdown-overview" href="{{ .RelPermalink }}">
+              <strong>{{ .LinkTitle }}</strong>
+              {{ with .Description }}<span>{{ . }}</span>{{ end }}
+            </a>
+          </div>
+          {{ if .Sections }}
+          <ul class="header-submenu-list">
+            {{ range .Sections.ByWeight }}
+            <li>
+              <details class="header-submenu">
+                <summary>
+                  <span>{{ .Params.displayVersion | default .LinkTitle }}</span>
+                  <span class="ui-icon icon-chevron-right" aria-hidden="true"></span>
+                </summary>
+                <div class="header-submenu-panel">
+                  <a class="header-submenu-overview" href="{{ .RelPermalink }}">{{ .Params.displayVersion | default .LinkTitle }} overview</a>
+                  {{ if .Sections }}
+                  <ul>
+                    {{ range .Sections.ByWeight }}
+                    <li>
+                      <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+                      {{ if .RegularPages }}
+                      <ul class="header-leaf-links">
+                        {{ range first 5 .RegularPages.ByWeight }}
+                        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+                        {{ end }}
+                      </ul>
+                      {{ end }}
+                    </li>
+                    {{ end }}
+                  </ul>
+                  {{ end }}
+                </div>
+              </details>
+            </li>
+            {{ end }}
+          </ul>
+          {{ end }}
+        </div>
+      </details>
+    </li>
+    {{ end }}
+  </ul>
+</nav>
+<details class="site-directory">
+  <summary><span class="ui-icon icon-layers" aria-hidden="true"></span><span>Browse</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+  <nav class="directory-panel" aria-label="Browse sections">
+    <ul class="directory-list">
+      {{ range site.Home.Sections.ByWeight }}
+      <li>
+        <details>
+          <summary>{{ .LinkTitle }}</summary>
+          <div class="directory-group">
+            <a href="{{ .RelPermalink }}">Browse {{ .LinkTitle }}</a>
+            <ul>
+              {{ range .Sections.ByWeight }}
+              <li>
+                <details>
+                  <summary>{{ .Params.displayVersion | default .LinkTitle }}</summary>
+                  <div class="directory-group">
+                    <a href="{{ .RelPermalink }}">{{ .Params.displayVersion | default .LinkTitle }} overview</a>
+                    <ul class="directory-topics">
+                      {{ range .Sections.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+                    </ul>
+                  </div>
+                </details>
+              </li>
+              {{ end }}
+            </ul>
+          </div>
+        </details>
+      </li>
+      {{ end }}
+    </ul>
+  </nav>
+</details>
+{{ end }}

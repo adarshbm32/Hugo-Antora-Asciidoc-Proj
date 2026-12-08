@@ -1,0 +1,24 @@
+{{ $current := .current }}
+<ul>
+  {{ range .pages.ByWeight }}
+  {{ if not .Params.utility }}
+  <li>
+    {{ if and .IsSection .Pages }}
+    <details data-section="{{ .Path }}"{{ if or (eq . $current) (.IsAncestor $current) }} open{{ end }}>
+      <summary>
+        <span class="ui-icon icon-chevron-right tree-chevron" aria-hidden="true"></span>{{ .Params.displayVersion | default .LinkTitle }}
+      </summary>
+      <ul>
+        <li>
+          <a class="tree-overview" href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>Overview<span class="sr-only"> of {{ .LinkTitle }}</span></a>
+        </li>
+      </ul>
+      {{ partial "tree.html" (dict "pages" .Pages "current" $current) }}
+    </details>
+    {{ else }}
+    <a href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+    {{ end }}
+  </li>
+  {{ end }}
+  {{ end }}
+</ul>

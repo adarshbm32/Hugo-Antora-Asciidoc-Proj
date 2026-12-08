@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("docs-theme") || "auto";
+        const resolved = saved === "auto"
+          ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : saved;
+        document.documentElement.dataset.themeMode = saved;
+        document.documentElement.dataset.theme = resolved;
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ "vendor/open-props/sizes.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "vendor/open-props/shadows.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "vendor/open-props/borders.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "vendor/open-props/easings.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "vendor/open-props/zindex.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "docs.css" | relURL }}">
+  <link rel="icon" href="data:,">
+  <script src="{{ "vendor/prism/prism-bundle.min.js" | relURL }}" defer></script>
+  <script src="{{ "vendor/minisearch/index.js" | relURL }}" defer></script>
+  <script src="{{ "navigation.js" | relURL }}" defer></script>
+</head>
+<body id="page-start">
+  <a class="skip" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-brand" href="{{ site.Home.RelPermalink }}">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span>{{ site.Title }}</span>
+      </a>
+      {{ partial "directory.html" . }}
+      <div class="header-actions">
+        {{ with site.GetPage "/search" }}
+          <a class="site-search" href="{{ .RelPermalink }}" aria-label="{{ .Title }}" aria-keyshortcuts="Alt+Shift+K Control+K">
+            <span class="ui-icon icon-search" aria-hidden="true"></span><span class="full-search">{{ .Title }}</span><span class="short-search" aria-hidden="true">Search</span><kbd aria-hidden="true">Ctrl K</kbd>
+          </a>
+        {{ end }}
+        <button type="button" class="header-theme-btn" data-theme-cycle aria-label="Switch color theme" title="Switch color theme" hidden>
+          <span class="ui-icon icon-theme-current" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  {{ partial "context-bar.html" . }}
+  <div class="shell">
+    <details class="sidebar" data-root="{{ site.Home.RelPermalink }}" open>
+      <summary class="sidebar-toggle">
+        <span class="ui-icon icon-list" aria-hidden="true"></span>
+        <span>Browse documentation</span>
+        <span class="ui-icon icon-chevron-down sidebar-toggle-chevron" aria-hidden="true"></span>
+      </summary>
+      <nav aria-label="Documentation">
+        <div class="sidebar-head">
+          <span class="sidebar-caption" aria-hidden="true">Contents</span>
+          <div class="sidebar-bulk-actions" hidden>
+            <button type="button" class="nav-expand-all" title="Expand all sections" aria-label="Expand all sections">
+              <span class="ui-icon icon-expand-all" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="nav-collapse-all" title="Collapse all sections" aria-label="Collapse all sections">
+              <span class="ui-icon icon-collapse-all" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="nav-filter" hidden>
+          <label class="sr-only" for="nav-filter">Filter contents</label>
+          <div class="nav-filter-wrap">
+            <span class="ui-icon icon-search nav-filter-icon" aria-hidden="true"></span>
+            <input type="search" id="nav-filter" placeholder="Filter by title" maxlength="100" autocomplete="off" aria-controls="contents-tree">
+            <button type="button" class="nav-filter-clear" aria-label="Clear filter" hidden>
+              <span class="ui-icon icon-close" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="nav-filter-status" role="status" hidden></p>
+        </div>
+        <div id="contents-tree">{{ partial "tree.html" (dict "pages" site.Home.Pages "current" .) }}</div>
+      </nav>
+    </details>
+    <main id="main-content" class="{{ if .IsHome }}home-main{{ else if .Params.utility }}utility-main{{ else }}article-main{{ end }}" tabindex="-1">
+      {{ if or .IsHome .Params.utility }}
+        {{ if not .IsHome }}<h1>{{ .Title }}</h1>{{ end }}
+        {{ block "main" . }}{{ end }}
+      {{ else }}
+        {{ block "main" . }}{{ end }}
+      {{ end }}
+    </main>
+  </div>
+  {{ partial "search-modal.html" . }}
+  {{ partial "footer.html" . }}
+</body>
+</html>

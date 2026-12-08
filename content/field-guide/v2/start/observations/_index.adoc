@@ -1,0 +1,8 @@
+---
+title: Observations
+weight: 30
+---
+
+== About these notes
+
+Use the observation notes to record what you find.

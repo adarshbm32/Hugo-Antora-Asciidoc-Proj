@@ -1,0 +1,45 @@
+{{ define "main" }}
+<form class="search" role="search" aria-label="Documentation search" method="get"
+      action="{{ .RelPermalink }}" data-index="{{ with site.Home.OutputFormats.Get "json" }}{{ .RelPermalink }}{{ end }}">
+  <label for="query">Search terms</label>
+  <div class="search-input">
+    <span class="ui-icon icon-search" aria-hidden="true"></span>
+    <input type="search" id="query" name="q" inputmode="search" placeholder="Search pages, topics, or headings" maxlength="160" required>
+    <button type="submit">Search</button>
+  </div>
+  <div class="search-controls">
+    <div class="search-filter">
+      <label for="search-component">Component</label>
+      <select name="component" id="search-component">
+        <option value="">All components</option>
+        {{ range site.Home.Sections.ByWeight }}<option value="{{ .LinkTitle }}">{{ .LinkTitle }}</option>{{ end }}
+      </select>
+    </div>
+    <div class="search-filter">
+      <label for="search-version">Version</label>
+      <select name="version" id="search-version">
+        <option value="">All versions</option>
+        {{ range site.Home.Sections.ByWeight }}
+          {{ if .Sections }}
+            <optgroup label="{{ .LinkTitle }}">
+              {{ range .Sections.ByWeight }}<option value="{{ .Path }}">{{ .Params.displayVersion | default .LinkTitle }}</option>{{ end }}
+            </optgroup>
+          {{ end }}
+        {{ end }}
+      </select>
+    </div>
+    <a class="search-clear" href="{{ .RelPermalink }}" hidden><span class="ui-icon icon-close" aria-hidden="true"></span>Clear search</a>
+  </div>
+</form>
+<noscript><p>Search requires JavaScript. Use the documentation navigation to browse pages.</p></noscript>
+<div class="search-meta-bar">
+  <p id="search-status" class="search-feedback" role="status"></p>
+</div>
+<ol id="search-results" class="search-results" aria-label="Search results"></ol>
+<button class="search-more" type="button" hidden>Show more results</button>
+<section id="search-browse" class="search-browse">
+  <h2>Browse by component</h2>
+  {{ partial "components.html" . }}
+</section>
+<script src="{{ "search.js" | relURL }}" defer></script>
+{{ end }}

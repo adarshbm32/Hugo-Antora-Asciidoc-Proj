@@ -1,0 +1,19 @@
+{{- $group := .Get 0 | default "default" -}}
+{{- $id := printf "tabs-%d" .Ordinal -}}
+{{- $inner := .Inner -}}
+{{- $tabs := .Store.Get "tabs" | default slice -}}
+{{- if eq (len $tabs) 0 -}}
+  {{- errorf "%s: tabs shortcode requires at least one tab child" .Position -}}
+{{- end -}}
+<div class="doc-tabs" data-tab-group="{{ $group }}">
+  <div class="doc-tablist" role="tablist" aria-label="Content variants">
+    {{- range $i, $tab := $tabs -}}
+      <button type="button" role="tab" id="{{ $id }}-tab-{{ $i }}" aria-controls="{{ $id }}-panel-{{ $i }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}" data-tab-label="{{ $tab.title }}">{{ $tab.title }}</button>
+    {{- end -}}
+  </div>
+  {{- range $i, $tab := $tabs -}}
+    <div class="doc-tabpanel" role="tabpanel" id="{{ $id }}-panel-{{ $i }}" aria-labelledby="{{ $id }}-tab-{{ $i }}"{{ if ne $i 0 }} hidden{{ end }}>
+      {{ $tab.content | safeHTML }}
+    </div>
+  {{- end -}}
+</div>

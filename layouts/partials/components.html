@@ -1,0 +1,17 @@
+<ul class="component-grid">
+  {{ range site.Home.Sections.ByWeight }}
+  <li>
+    <a class="component-card" href="{{ .RelPermalink }}">
+      <div class="component-card-head">
+        <span class="component-card-icon" aria-hidden="true"><span class="ui-icon icon-folder"></span></span>
+        <strong>{{ .LinkTitle }}</strong>
+        <span class="component-arrow" aria-hidden="true"><span class="ui-icon icon-arrow-right"></span></span>
+      </div>
+      {{ with .Description }}<span class="component-description">{{ . }}</span>{{ end }}
+      {{ with .Sections }}
+        <span class="component-meta">{{ len . }} {{ if eq (len .) 1 }}version{{ else }}versions{{ end }}</span>
+      {{ end }}
+    </a>
+  </li>
+  {{ end }}
+</ul>

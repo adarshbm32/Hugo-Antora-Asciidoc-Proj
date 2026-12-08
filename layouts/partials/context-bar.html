@@ -1,0 +1,28 @@
+{{ if and (not .IsHome) (not .Params.utility) }}
+  {{ $component := .FirstSection }}
+  {{ if and $component (not $component.IsHome) }}
+    {{ $parts := split (strings.TrimPrefix "/" .Path) "/" }}
+    {{ $versionSection := false }}
+    {{ if ge (len $parts) 2 }}
+      {{ with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) }}
+        {{ if .IsSection }}{{ $versionSection = . }}{{ end }}
+      {{ end }}
+    {{ end }}
+    <div class="context-bar">
+      <div class="context-bar-inner">
+        <a class="context-title" href="{{ $component.RelPermalink }}">{{ $component.LinkTitle }}</a>
+        {{ with $versionSection }}
+          <span class="context-sep" aria-hidden="true">/</span>
+          <a class="context-version" href="{{ .RelPermalink }}">{{ .Params.displayVersion | default .LinkTitle }}</a>
+          {{ if .Sections }}
+            <nav class="context-modules" aria-label="Component sections">
+              {{ range .Sections.ByWeight }}
+                <a href="{{ .RelPermalink }}"{{ if or (eq . $) (.IsAncestor $) }} aria-current="true"{{ end }}>{{ .LinkTitle }}</a>
+              {{ end }}
+            </nav>
+          {{ end }}
+        {{ end }}
+      </div>
+    </div>
+  {{ end }}
+{{ end }}

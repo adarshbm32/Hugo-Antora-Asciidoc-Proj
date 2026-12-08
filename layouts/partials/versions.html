@@ -1,0 +1,39 @@
+{{ $parts := split (strings.TrimPrefix "/" .Path) "/" }}
+{{ if ge (len $parts) 2 }}
+  {{ $componentPath := printf "/%s" (index $parts 0) }}
+  {{ $versionPath := printf "%s/%s" $componentPath (index $parts 1) }}
+  {{ $suffix := strings.TrimPrefix $versionPath .Path }}
+  {{ with site.GetPage $versionPath }}
+    {{ with .Params.releaseNotice }}
+      <div class="version-notice" role="note">
+        <span class="ui-icon icon-warning" aria-hidden="true"></span>
+        <span>{{ . }}</span>
+      </div>
+    {{ end }}
+  {{ end }}
+  {{ with site.GetPage $componentPath }}
+    {{ if gt (len .Sections) 1 }}
+    <nav class="versions" aria-label="Documentation versions">
+      <span class="versions-label"><span class="ui-icon icon-layers" aria-hidden="true"></span>Version</span>
+      <ul>
+        {{ range .Sections.ByWeight }}
+          {{ $display := .Params.displayVersion | default .LinkTitle }}
+          {{ if eq .Path $versionPath }}
+            <li>
+              <span aria-current="true">{{ $display }}{{ if .Params.prerelease }} <em class="version-badge">Prerelease</em>{{ else if .Params.versionStatus }} <em class="version-badge">{{ .Params.versionStatus }}</em>{{ end }}</span>
+            </li>
+          {{ else }}
+            {{ $target := . }}
+            {{ $label := printf "%s overview" $display }}
+            {{ with site.GetPage (printf "%s%s" .Path $suffix) }}
+              {{ $target = . }}
+            {{ end }}
+            {{ if or (not $suffix) (ne $target.Path .Path) }}{{ $label = $display }}{{ end }}
+            <li><a href="{{ $target.RelPermalink }}">{{ $label }}</a></li>
+          {{ end }}
+        {{ end }}
+      </ul>
+    </nav>
+    {{ end }}
+  {{ end }}
+{{ end }}

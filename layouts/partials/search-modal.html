@@ -1,0 +1,28 @@
+{{ with site.GetPage "/search" }}
+<dialog class="search-dialog" aria-labelledby="quick-search-title" data-index="{{ with site.Home.OutputFormats.Get "json" }}{{ .RelPermalink }}{{ end }}" data-search-url="{{ .RelPermalink }}">
+  <div class="search-dialog-panel">
+    <div class="search-dialog-head">
+      <h2 id="quick-search-title" class="sr-only">Quick search</h2>
+      <span class="ui-icon icon-search" aria-hidden="true"></span>
+      <label class="sr-only" for="quick-search-input">Quick search documentation</label>
+      <input type="search" id="quick-search-input" placeholder="Search documentation, headings, or topics…" maxlength="160" autocomplete="off">
+      <button type="button" class="quick-search-close" aria-label="Close quick search">
+        <span class="ui-icon icon-close" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="search-dialog-filters">
+      <label for="quick-search-component" class="sr-only">Filter by component</label>
+      <select id="quick-search-component">
+        <option value="">All components</option>
+        {{ range site.Home.Sections.ByWeight }}<option value="{{ .LinkTitle }}">{{ .LinkTitle }}</option>{{ end }}
+      </select>
+      <span class="quick-search-status" role="status">Type to search across all docs</span>
+    </div>
+    <ol class="quick-search-results" aria-label="Quick search results"></ol>
+    <div class="search-dialog-foot">
+      <span class="search-hints"><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</span>
+      <a class="quick-search-full" href="{{ .RelPermalink }}">Full search page <span class="ui-icon icon-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</dialog>
+{{ end }}

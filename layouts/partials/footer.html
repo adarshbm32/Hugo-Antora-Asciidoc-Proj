@@ -1,0 +1,58 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="footer-brand" href="{{ site.Home.RelPermalink }}">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span>{{ site.Title }}</span>
+        </a>
+        <p class="footer-tagline">{{ site.Params.tagline | default "Modular AsciiDoc documentation with versioned components, outlines, and offline search." }}</p>
+        <ul class="footer-utility-links">
+          <li><a href="{{ site.Home.RelPermalink }}">Home</a></li>
+          {{ with site.GetPage "/search" }}<li><a href="{{ .RelPermalink }}">Search the docs</a></li>{{ end }}
+        </ul>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-col">
+          <p class="footer-col-title">Components</p>
+          <ul>
+            {{ range site.Home.Sections.ByWeight }}
+              <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+            {{ end }}
+          </ul>
+        </div>
+        {{ range first 2 site.Home.Sections.ByWeight }}
+        <div class="footer-col">
+          <p class="footer-col-title">{{ .LinkTitle }}</p>
+          <ul>
+            {{ range .Sections.ByWeight }}
+              <li><a href="{{ .RelPermalink }}">{{ .Params.displayVersion | default .LinkTitle }}</a></li>
+            {{ end }}
+          </ul>
+        </div>
+        {{ end }}
+        <div class="footer-col">
+          <p class="footer-col-title">Shortcuts</p>
+          <ul class="footer-shortcuts">
+            <li><kbd>Ctrl</kbd> <kbd>K</kbd> Quick search</li>
+            <li><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>K</kbd> Search page</li>
+            <li><kbd>/</kbd> Focus search</li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-meta">
+        {{ with site.Params.copyright }}<span>{{ . }}</span>{{ else }}<span>Built with Hugo and Asciidoctor</span>{{ end }}
+      </div>
+      <div class="footer-actions">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-theme-set="light" aria-pressed="false" title="Light theme"><span class="ui-icon icon-sun" aria-hidden="true"></span><span>Light</span></button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark theme"><span class="ui-icon icon-moon" aria-hidden="true"></span><span>Dark</span></button>
+          <button type="button" data-theme-set="auto" aria-pressed="false" title="Match system theme"><span class="ui-icon icon-auto" aria-hidden="true"></span><span>Auto</span></button>
+        </div>
+        <a class="footer-top" href="#page-start">Back to top <span class="ui-icon icon-arrow-up" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+</footer>

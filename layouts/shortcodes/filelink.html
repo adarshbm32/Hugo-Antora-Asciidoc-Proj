@@ -1,0 +1,7 @@
+{{- $path := .Get 0 -}}
+{{- $label := .Get 1 -}}
+{{- if not (and $label (findRE "^files/[a-z0-9_-]+(/[a-z0-9_-]+)*[.][a-z0-9]+$" $path)) -}}
+  {{- errorf "%s: filelink needs a path under files/ and link text" .Position -}}
+{{- else -}}
+  <a class="file-download" href="{{ $path | relURL }}" download><span class="ui-icon icon-download" aria-hidden="true"></span><span>{{ $label }}</span></a>
+{{- end -}}

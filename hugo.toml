@@ -1,0 +1,21 @@
+baseURL = 'https://example.org/'
+languageCode = 'en'
+title = 'Documentation'
+disableKinds = ['taxonomy', 'term', 'RSS']
+
+[outputs]
+home = ['html', 'json']
+
+[security.exec]
+allow = ['^asciidoctor$']
+
+[markup.asciidocExt]
+safeMode = 'server'
+
+[markup.asciidocExt.attributes]
+toc = ''
+toclevels = '3'
+'idprefix' = ''
+'idseparator' = '-'
+experimental = ''
+sectanchors = ''

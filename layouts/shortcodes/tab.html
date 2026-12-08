@@ -1,0 +1,10 @@
+{{- $title := .Get 0 -}}
+{{- if not $title -}}
+  {{- errorf "%s: tab shortcode requires a title" .Position -}}
+{{- end -}}
+{{- $rendered := .Inner | $.Page.RenderString (dict "markup" "asciidoc") -}}
+{{- with .Parent -}}
+  {{- .Store.Add "tabs" (slice (dict "title" $title "content" $rendered)) -}}
+{{- else -}}
+  {{- errorf "%s: tab shortcode must be nested inside tabs" .Position -}}
+{{- end -}}

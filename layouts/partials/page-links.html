@@ -1,0 +1,38 @@
+{{- $current := . -}}
+{{- $parts := split (strings.TrimPrefix "/" .Path) "/" -}}
+{{- $scope := .FirstSection -}}
+{{- if ge (len $parts) 2 -}}
+  {{- with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) -}}
+    {{- if .IsSection -}}{{- $scope = . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $ordered := slice -}}
+{{- if and $scope (not $scope.IsHome) -}}
+  {{- $ordered = partial "flatten-pages.html" $scope -}}
+{{- else -}}
+  {{- $ordered = .CurrentSection.RegularPages.ByWeight -}}
+{{- end -}}
+{{- $previous := false -}}
+{{- $next := false -}}
+{{- range $index, $page := $ordered -}}
+  {{- if eq $page $current -}}
+    {{- if gt $index 0 -}}{{- $previous = index $ordered (sub $index 1) -}}{{- end -}}
+    {{- if lt (add $index 1) (len $ordered) -}}{{- $next = index $ordered (add $index 1) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{ if or $previous $next }}
+  <nav class="page-links" aria-label="Related pages">
+    {{ with $previous }}
+      <a class="page-link-prev" rel="prev" href="{{ .RelPermalink }}">
+        <span class="page-link-dir"><span class="ui-icon icon-arrow-left" aria-hidden="true"></span>Previous</span>
+        <strong>{{ .LinkTitle }}</strong>
+      </a>
+    {{ end }}
+    {{ with $next }}
+      <a class="page-link-next" rel="next" href="{{ .RelPermalink }}">
+        <span class="page-link-dir">Next<span class="ui-icon icon-arrow-right" aria-hidden="true"></span></span>
+        <strong>{{ .LinkTitle }}</strong>
+      </a>
+    {{ end }}
+  </nav>
+{{ end }}

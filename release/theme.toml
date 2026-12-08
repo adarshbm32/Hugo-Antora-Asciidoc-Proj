@@ -1,0 +1,11 @@
+name = "Modular AsciiDoc Docs"
+description = "A Hugo theme for modular, versioned AsciiDoc documentation with component navigation, page outlines, light/dark themes, and offline search."
+license = "MIT"
+licenselink = "https://github.com/adarshbm32/Hugo-Antora-Asciidoc-Proj/blob/main/LICENSE"
+homepage = "https://github.com/adarshbm32/Hugo-Antora-Asciidoc-Proj"
+tags = ["documentation", "asciidoc", "search", "dark mode"]
+features = ["versioned navigation", "static search", "page outline", "print layout", "dark mode", "syntax highlighting", "content tabs", "multilevel menus"]
+min_version = "0.155.3"
+
+[author]
+  name = "Adarsh"

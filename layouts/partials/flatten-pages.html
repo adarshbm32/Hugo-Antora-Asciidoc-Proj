@@ -1,0 +1,17 @@
+{{- $list := slice -}}
+{{- range .Pages.ByWeight -}}
+  {{- if not .Params.utility -}}
+    {{- if .IsSection -}}
+      {{- if strings.TrimSpace .RawContent -}}
+        {{- $list = $list | append . -}}
+      {{- end -}}
+      {{- $children := partial "flatten-pages.html" . -}}
+      {{- range $children -}}
+        {{- $list = $list | append . -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $list = $list | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $list -}}

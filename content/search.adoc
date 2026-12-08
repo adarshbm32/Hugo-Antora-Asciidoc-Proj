@@ -1,0 +1,6 @@
+---
+title: Search documentation
+layout: search
+params:
+  utility: true
+---

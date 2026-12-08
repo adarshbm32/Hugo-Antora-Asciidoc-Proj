@@ -1,0 +1,12 @@
+---
+title: Record weather conditions
+weight: 10
+---
+
+[[conditions]]
+== Note the conditions
+
+Record cloud cover, visibility, and recent rainfall. If conditions change, add the time to your notes.
+
+See {{< doclink "v2@field-guide:start:first-page.adoc#prepare" "Prepare for your field visit" >}}.
+

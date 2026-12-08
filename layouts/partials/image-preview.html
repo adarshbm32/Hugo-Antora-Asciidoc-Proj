@@ -1,0 +1,20 @@
+<dialog class="image-preview" aria-labelledby="image-preview-title">
+  <div class="image-preview-content">
+    <div class="image-preview-bar">
+      <div class="image-preview-heading">
+        <h2 id="image-preview-title">Image preview</h2>
+        <p class="image-preview-caption"></p>
+      </div>
+      <div class="image-preview-actions">
+        <button type="button" data-zoom-out aria-label="Zoom out"><span class="ui-icon icon-zoom-out" aria-hidden="true"></span></button>
+        <span class="image-zoom-level" aria-live="polite">100%</span>
+        <button type="button" data-zoom-in aria-label="Zoom in"><span class="ui-icon icon-zoom-in" aria-hidden="true"></span></button>
+        <button type="button" data-zoom-reset>Reset</button>
+        <form method="dialog"><button type="submit" autofocus><span class="ui-icon icon-close" aria-hidden="true"></span><span>Close image</span></button></form>
+      </div>
+    </div>
+    <div class="image-preview-stage">
+      <img alt="">
+    </div>
+  </div>
+</dialog>

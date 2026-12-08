@@ -1,0 +1,10 @@
+---
+title: Equipment checklist
+---
+[[essentials]]
+== Essentials
+
+* A printed map
+* A notebook and pencil
+
+{{< doclink "/field-guide/v2/start/first-page#prepare" "Prepare for your field visit" >}}.

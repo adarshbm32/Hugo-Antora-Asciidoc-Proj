@@ -1,0 +1,6 @@
+---
+title: Field visit checklist
+weight: 20
+---
+* Check the forecast.
+* Pack a map and a notebook.

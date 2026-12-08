@@ -1,0 +1,12 @@
+/public/
+/dist/
+/_site/
+/resources/_gen/
+/.hugo_build.lock
+/.tools/
+/.tools-setup-*/
+/.publish.lock
+/.publish-*/
+__pycache__/
+/tools/node_modules/
+

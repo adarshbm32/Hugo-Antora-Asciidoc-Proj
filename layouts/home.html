@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <section class="home-hero">
+    <p class="home-eyebrow"><span class="ui-icon icon-book" aria-hidden="true"></span>Documentation Portal</p>
+    <h1>{{ .Title }}</h1>
+    <div class="home-lead">{{ .Content }}</div>
+    <div class="home-actions">
+      {{ range first 1 .Sections.ByWeight }}<a class="primary-action" href="{{ .RelPermalink }}">Explore {{ .LinkTitle }} <span class="ui-icon icon-arrow-right" aria-hidden="true"></span></a>{{ end }}
+      {{ with site.GetPage "/search" }}<a class="secondary-action" href="{{ .RelPermalink }}"><span class="ui-icon icon-search" aria-hidden="true"></span>Search the docs</a>{{ end }}
+    </div>
+  </section>
+  <section class="home-components">
+    <div class="section-heading-row">
+      <h2>Browse by component</h2>
+      <p class="section-subheading">Select a documentation component to view its versions, modules, and guides.</p>
+    </div>
+    {{ partial "components.html" . }}
+  </section>
+{{ end }}

@@ -1,0 +1,37 @@
+{{- $index := slice -}}
+{{- range site.Pages.ByTitle -}}
+  {{- if and (not .IsHome) (not .Params.utility) -}}
+    {{- $context := slice -}}
+    {{- range .Ancestors.Reverse -}}
+      {{- if not .IsHome -}}
+        {{- $context = $context | append .LinkTitle -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $headings := slice -}}
+    {{- range findRESubmatch `<a href="#([^"]+)">(.+?)</a>` .TableOfContents -}}
+      {{- $headings = $headings | append (dict "id" (index . 1) "title" (index . 2 | plainify | htmlUnescape)) -}}
+    {{- end -}}
+    {{- $text := printf "%s %s" .Description .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- $component := "" -}}
+    {{- with .FirstSection -}}{{- if not .IsHome -}}{{- $component = .LinkTitle -}}{{- end -}}{{- end -}}
+    {{- $version := "" -}}
+    {{- $versionTitle := "" -}}
+    {{- $module := "" -}}
+    {{- $parts := split (strings.TrimPrefix "/" .Path) "/" -}}
+    {{- if ge (len $parts) 2 -}}
+      {{- with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) -}}
+        {{- if .IsSection -}}
+          {{- $version = .Path -}}
+          {{- $versionTitle = .Params.displayVersion | default .LinkTitle -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if ge (len $parts) 3 -}}
+      {{- with site.GetPage (printf "/%s/%s/%s" (index $parts 0) (index $parts 1) (index $parts 2)) -}}
+        {{- if .IsSection -}}{{- $module = .LinkTitle -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $index = $index | append (dict "title" .Title "url" .RelPermalink "context" (delimit $context " / ") "component" $component "version" $version "versionTitle" $versionTitle "module" $module "description" .Description "readingTime" .ReadingTime "headings" $headings "text" $text) -}}
+  {{- end -}}
+{{- end -}}
+{{- $index | jsonify -}}
