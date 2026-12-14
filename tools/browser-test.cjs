@@ -18,7 +18,7 @@ async function accessibility(page) {
   await page.addScriptTag({ path: axePath });
   const violations = await page.evaluate(async () => {
     const result = await axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
-    return result.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }));
+    return result.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }));
   });
   assert.deepEqual(violations, [], `Accessibility violations at ${page.url()}`);
 }
@@ -208,6 +208,7 @@ async function run() {
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
     await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(180);
     await accessibility(page);
     if (screenshotDirectory) {
       await page.screenshot({ path: path.join(screenshotDirectory, `${engine}-dark.png`), fullPage: true });
