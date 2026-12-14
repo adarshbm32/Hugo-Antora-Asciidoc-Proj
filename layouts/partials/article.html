@@ -34,6 +34,7 @@
           <button type="button" data-page-copy hidden><span class="ui-icon icon-link" aria-hidden="true"></span><span>Copy link</span></button>
           <button type="button" data-page-print><span class="ui-icon icon-printer" aria-hidden="true"></span><span>Print</span></button>
           <button type="button" data-reading-view aria-pressed="false"><span class="ui-icon icon-book" aria-hidden="true"></span><span>Reading view</span></button>
+          <button type="button" data-images-toggle aria-expanded="true" hidden><span class="ui-icon icon-collapse-all" aria-hidden="true"></span><span>Collapse images</span></button>
           {{ with site.Params.editBaseURL }}
             {{ with $.File }}
               <a class="article-tool-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (replace .Path "\\" "/") }}"><span class="ui-icon icon-edit" aria-hidden="true"></span><span>Edit</span></a>

@@ -1,0 +1,54 @@
+---
+title: Write and structure pages
+weight: 10
+description: Create new pages in one command and format headings, callouts, code blocks, tabs, and diagrams.
+---
+[.lead]
+Each page is a plain `.adoc` text file. Keep folder and file names in lowercase with hyphens, such as `choose-a-route.adoc`.
+
+== Create a new page
+
+Run this command to create a new page (any missing parent folders get their `_index.adoc` files automatically):
+
+[source,powershell]
+----
+python tools/site.py new field-guide/v2/start/choose-a-route "Choose a route"
+----
+
+Open the newly created file in your text editor. You will see a short front-matter block at the top between two `---` lines:
+
+[source,yaml]
+----
+---
+title: Choose a route <1>
+weight: 100 <2>
+description: Summarize what readers can do on this page. <3>
+---
+----
+<1> The page heading (`H1`) and search title.
+<2> Controls sidebar order within the same folder. Lower numbers sit higher up.
+<3> Optional one-line summary shown under the title and in search results.
+
+== Headings and page outline
+
+Hugo uses `title` for the page `H1`, so start your sections inside the body with `==` and subsections with `===`:
+
+[source,asciidoc]
+----
+[[before-you-start]] <1>
+== Before you start
+
+=== Check your inputs
+----
+<1> Adding an explicit anchor above a heading keeps incoming links working even if you reword the heading later.
+
+All `==` and `===` headings appear automatically in the sticky **In this article** outline on the right.
+
+== Callouts, code blocks, tabs, and diagrams
+
+* **Callouts**: Begin a paragraph with `NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, or `CAUTION:`.
+* **Code blocks with annotations**: Use `[source,bash]` or `[source,toml]` around `----` fences. Add `<1>`, `<2>` markers at the end of lines and explain them below the block.
+* **Tabs**: Use `{{</* tabs "os" */>}}` and `{{</* tab "Windows" */>}}...{{</* /tab */>}}` to group OS or tool variants. Reader selections stay synced across pages.
+* **Diagrams**: Wrap Mermaid syntax inside `{{</* mermaid */>}}...{{</* /mermaid */>}}` or `[source,mermaid]` blocks.
+
+You can see all of these rendered together on the {{< doclink "/field-guide/v2/authoring/elements" "technical writing elements page" >}}.

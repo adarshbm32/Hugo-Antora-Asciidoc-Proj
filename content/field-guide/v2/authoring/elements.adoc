@@ -113,13 +113,19 @@ flowchart LR
   Check --> Site["Static Site (public/)"]
 {{< /mermaid >}}
 
+== Images with expand and collapse controls
+
+Every image with alt text includes an **Enlarge image** modal with zoom controls (`+`, `-`, `0`) and an inline **Collapse image** toggle. You can also collapse all images at once from the article toolbar above.
+
+{{< docimage "files/route-map.png" "Route from the gate through the trail junction to the river overlook" "Trail map example with enlarge and inline collapse controls" >}}
+
 == Quick links
 
 {{< cards >}}
-{{< card title="Plan a field visit" href="/field-guide/v2/start/first-page/" >}}
-See image expand/collapse controls, version switching, and downloadable attachments in action.
+{{< card title="Set up your PC" href="/user-guide/v1/setup/install/" >}}
+Install Python, Ruby, Hugo, and Asciidoctor, or use the Windows starter menu.
 {{< /card >}}
-{{< card title="Equipment checklist" href="/equipment/v1/reference/checklist/" >}}
-Explore cross-component links and multi-component navigation.
+{{< card title="Write and publish docs" href="/user-guide/v1/authoring/write-pages/" >}}
+Learn how to create components, versions, cross-references, and verified builds.
 {{< /card >}}
 {{< /cards >}}

@@ -18,7 +18,7 @@ If your computer uses `python3` instead of `python`, use that command in the ste
 
 ## Preview your changes
 
-Run `python tools/site.py preview`. Open the local address Hugo prints and choose **Field Guide** to browse the sample site. Save a page to refresh the preview. If you edit a shared file in `snippets/` or `examples/`, restart the preview to see the change. Press Ctrl+C to stop the preview.
+Run `python tools/site.py preview`. Open the local address Hugo prints and choose **User Guide** for step-by-step setup, authoring, and publishing instructions directly on the site, or **Field Guide** to browse the sample docs. Save a page to refresh the preview. If you edit a shared file in `snippets/` or `examples/`, restart the preview to see the change. Press Ctrl+C to stop the preview.
 
 ## Write a page, component, or version
 

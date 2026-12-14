@@ -1,0 +1,67 @@
+---
+title: Set up your PC
+weight: 10
+description: Install Python, Ruby, Hugo, and Asciidoctor so you can preview and build documentation locally.
+---
+[.lead]
+You only need to install these tools once. After that, you can preview pages, check links, and build the site offline on your laptop.
+
+== What to install first
+
+Install these two tools before running the project setup:
+
+* **Python 3.11 or newer** — tick **Add Python to PATH** during installation on Windows.
+* **Ruby** — the standard RubyInstaller build works fine on Windows.
+
+Open a fresh PowerShell or Command Prompt window in the project folder and check both commands:
+
+[source,powershell]
+----
+python --version
+ruby --version
+----
+
+If either command is not recognised, close your terminal, open a new one, and try again. On macOS or Linux, use `python3` if `python` points to an older version.
+
+== Quick setup on 64-bit Windows
+
+Run the setup script once from PowerShell:
+
+[source,powershell]
+----
+.\tools\setup.ps1
+----
+
+The script downloads Hugo `0.155.3` and Asciidoctor `2.0.26`, checks their SHA-256 checksums, and places them inside `.tools\` in this folder. Nothing is written outside the project folder.
+
+NOTE: If your office laptop blocks PowerShell scripts, do not worry. Use the manual steps right below instead.
+
+== Manual setup (any OS)
+
+. Install Hugo `0.155.3` (standard edition) from the official Hugo releases page.
+. Install Asciidoctor `2.0.26`:
++
+[source,bash]
+----
+gem install asciidoctor -v 2.0.26 --no-document
+----
+. Check that both commands respond:
++
+[source,bash]
+----
+hugo version
+asciidoctor --version
+----
+
+TIP: If `asciidoctor` is missing after `gem install`, run `gem environment` to see the executable folder and add that folder to your system `PATH`.
+
+== Verify your setup
+
+Run the built-in health check before you start writing:
+
+[source,powershell]
+----
+python tools/site.py doctor
+----
+
+Once you see `Environment check passed.`, you are ready to {{< doclink "preview-and-menu.adoc" "preview the site locally" >}}.

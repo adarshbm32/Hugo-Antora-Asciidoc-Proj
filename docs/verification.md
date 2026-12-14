@@ -2,14 +2,14 @@
 
 ## Interface and search checks
 
-The updated production site was verified in installed Chrome 159 (`159.0.8154.58`) at a temporary `/manual/` subdirectory address. The browser suite audited 18 routes (including the home page, component/version/module pages, nested module pages, the technical writing elements showcase, and search) across five viewport widths (320, 390, 768, 1024, and 1440 CSS pixels).
+The updated production site was verified in installed Chrome 159 (`159.0.8154.58`) at a temporary `/manual/` subdirectory address. The browser suite audited 29 routes (including the home page, component/version/module pages, nested module pages, the technical writing elements showcase, the served User Guide, and search) across five viewport widths (320, 390, 768, 1024, and 1440 CSS pixels).
 
 The browser suite verifies:
 
 - Multilevel header menus (`Field Guide`, `Equipment`, and `Browse`), keyboard navigation, skip link, and Escape focus restoration.
 - Left sidebar tree expansion, `sessionStorage` branch persistence, bulk **Expand all** / **Collapse all** buttons, **Filter by title** and **Clear filter**, bottom **Explore Components & Versions** drawer, and compact mobile toggle.
 - Sticky right-hand **In this article** outline on wide screens and collapsible outline panel on narrow screens, version links and fallback overviews, release notices, breadcrumbs, cross-section previous/next links, and **Reading view**.
-- Article **Copy link**, **Print** (and print media hiding chrome), code block **Copy** and **Wrap** toggles, Prism syntax highlighting with preserved AsciiDoc `<1>` callouts, content tabs, conditional Mermaid diagram rendering, **Was this page helpful?** feedback widget, **Enlarge image** modal with zoom in/out/reset, inline **Collapse image** / **Expand image** toggles, and attachment downloads.
+- Article **Copy link**, **Print** (and print media hiding chrome), code block **Copy**, **Wrap**, and title bars, Prism syntax highlighting with preserved AsciiDoc `<1>` callouts, content tabs, conditional Mermaid diagram rendering, reading progress bar, **Was this page helpful?** feedback widget, **Enlarge image** modal with zoom in/out/reset, inline and bulk **Collapse images** / **Expand images** toggles, keyboard shortcuts help (`?`), and attachment downloads.
 - Quick search modal (`Ctrl+K`) and dedicated search page (`Alt+Shift+K` / `/search/`): live and submitted searches, component and version filtering, word-boundary-aware highlighted excerpts, primary and secondary heading links, ranking, MiniSearch spelling recovery, Unicode and accent-insensitive matching, browser history Back restoration, pagination (**Show more results**), and no-match, unavailable-index, and JavaScript-disabled states.
 - Light and dark color themes, including `axe-core` automated accessibility checks across all 16 audited routes, dark mode, and 320px/1440px responsive views.
 
@@ -19,9 +19,9 @@ Six Python regression and integration tests passed. They cover subdirectory buil
 
 | Check | Result |
 | --- | --- |
-| Build & link validation | `python tools/site.py check` built 20 pages and 59 static files with Hugo 0.155.3 and Asciidoctor 2.0.26, passing all local link, asset, duplicate ID, anchor, and `index.json` destination checks. |
+| Build & link validation | `python tools/site.py check` built 31 pages and 63 static files with Hugo 0.155.3 and Asciidoctor 2.0.26, passing all local link, asset, duplicate ID, anchor, and `index.json` destination checks. |
 | Regression & integration tests | `python -m unittest discover -s tools -v` ran 6 tests and passed (`OK`). |
-| Chrome 159.0.8154.58 (`--channel chrome`) | Audited 18 routes at `/manual/` across 320, 390, 768, 1024, and 1440 CSS pixels with zero horizontal overflow, zero unexpected console/network/HTTP errors, and zero `axe-core` violations for the selected WCAG 2.0/2.1/2.2 rules in light and dark modes. Desktop (1440px light/dark), mobile (390px), and search screenshots were visually inspected. |
+| Chrome 159.0.8154.58 (`--channel chrome`) | Audited 29 routes at `/manual/` across 320, 390, 768, 1024, and 1440 CSS pixels with zero horizontal overflow, zero unexpected console/network/HTTP errors, and zero `axe-core` violations for the selected WCAG 2.0/2.1/2.2 rules in light and dark modes. Desktop (1440px light/dark), mobile (390px), and search screenshots were visually inspected. |
 | Local theme & starter packaging | Generated 1500×1000 `screenshot.png` and 900×600 `tn.png` media in `release/media/`, built `dist/modular-asciidoc-docs.zip` and `dist/modular-asciidoc-starter.zip`, extracted both archives to temporary directories, and verified clean Hugo builds and link checks for both. |
 
 ## Limitations and unverified areas

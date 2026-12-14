@@ -174,10 +174,10 @@ async function run() {
     await page.getByRole("navigation", { name: "Related pages" }).getByRole("link", { name: /Plan a field visit/ }).click();
     const map = page.getByRole("img", { name: "Route from the gate through the trail junction to the river overlook" });
     assert(await map.evaluate((image) => image.complete && image.naturalWidth > 0));
-    const collapseImg = page.getByRole("button", { name: "Collapse image" });
+    const collapseImg = page.getByRole("button", { name: "Collapse image", exact: true });
     await collapseImg.click();
     assert.equal(await map.isVisible(), false);
-    const expandImg = page.getByRole("button", { name: "Expand image" });
+    const expandImg = page.getByRole("button", { name: "Expand image", exact: true });
     await expandImg.click();
     assert(await map.isVisible());
     const enlarge = page.getByRole("button", { name: "Enlarge image" });
@@ -194,6 +194,18 @@ async function run() {
     await enlarge.press("Enter");
     await page.keyboard.press("Escape");
     assert.equal(await imagePreview.isVisible(), false);
+
+    await page.getByRole("button", { name: "Collapse images", exact: true }).click();
+    assert.equal(await map.isVisible(), false);
+    await page.getByRole("button", { name: "Expand images", exact: true }).click();
+    assert(await map.isVisible());
+
+    // Keyboard shortcuts help dialog (?)
+    await page.keyboard.press("?");
+    const shortcutsDialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+    await shortcutsDialog.waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await shortcutsDialog.isVisible(), false);
 
     // Quick search command palette (Ctrl+K)
     await page.keyboard.press("Control+k");
@@ -296,7 +308,12 @@ async function run() {
       "field-guide/v2/start/observations/weather/", "field-guide/v2/authoring/",
       "field-guide/v2/authoring/elements/", "field-guide/v1/", "field-guide/v1/start/",
       "field-guide/v1/start/first-page/", "equipment/", "equipment/v1/",
-      "equipment/v1/reference/", "equipment/v1/reference/checklist/", "search/?q=weather",
+      "equipment/v1/reference/", "equipment/v1/reference/checklist/",
+      "user-guide/", "user-guide/v1/", "user-guide/v1/setup/", "user-guide/v1/setup/install/",
+      "user-guide/v1/setup/preview-and-menu/", "user-guide/v1/authoring/",
+      "user-guide/v1/authoring/write-pages/", "user-guide/v1/authoring/images-and-links/",
+      "user-guide/v1/authoring/reuse-and-versions/", "user-guide/v1/publishing/",
+      "user-guide/v1/publishing/check-and-publish/", "search/?q=weather",
     ]) await inspect(route);
     await waitForText(page.getByRole("status"), /results?/);
     await accessibility(page);

@@ -375,6 +375,8 @@ kbd {
   cursor: pointer;
 }
 .header-theme-btn:hover { background: rgba(255, 255, 255, .12); border-color: var(--chrome-accent); color: var(--chrome-accent); }
+.reading-progress { height: 2px; width: 100%; background: transparent; overflow: hidden; }
+.reading-progress-bar { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
 
 /* ---- Antora-Inspired Toolbar Sub-header ---- */
 .context-bar {
@@ -1054,8 +1056,29 @@ b.conum, i.conum {
 .image-preview-actions { display: flex; align-items: center; gap: .4rem; }
 .image-zoom-level { min-width: 3rem; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .image-preview-stage { overflow: auto; max-height: min(74vh, 46rem); display: grid; place-items: center; background: var(--surface); border-radius: var(--radius); padding: .5rem; }
-.image-preview img { display: block; max-width: 100%; max-height: min(70vh, 44rem); object-fit: contain; transition: transform 140ms ease; transform-origin: center; }
-body:has(.image-preview[open]), body:has(.search-dialog[open]) { overflow: hidden; }
+.image-preview img { display: block; max-width: 100%; max-height: min(70vh, 44rem); object-fit: contain; transition: transform 140ms ease; transform-origin: center; cursor: zoom-in; }
+body:has(.image-preview[open]), body:has(.search-dialog[open]), body:has(.shortcuts-dialog[open]) { overflow: hidden; }
+
+/* Keyboard Shortcuts Dialog */
+.shortcuts-dialog {
+  width: min(32rem, calc(100vw - 1.5rem));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: 0 24px 64px -12px rgba(2, 6, 23, .45);
+}
+.shortcuts-dialog::backdrop { background: rgba(15, 23, 42, .65); backdrop-filter: blur(3px); }
+.shortcuts-panel { padding: 1rem 1.2rem; }
+.shortcuts-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.shortcuts-head h2 { margin: 0; font-size: 1.05rem; }
+.shortcuts-close { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--muted); cursor: pointer; }
+.shortcuts-close:hover { color: var(--ink); background: var(--surface-alt); }
+.shortcuts-list { margin: .85rem 0 0; display: grid; gap: .6rem; }
+.shortcuts-list > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .88rem; }
+.shortcuts-list dt { color: var(--ink-strong); }
+.shortcuts-list dd { margin: 0; color: var(--muted); text-align: end; }
 
 /* Content Tabs, Badges, Cards */
 .doc-tabs { margin-block: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }

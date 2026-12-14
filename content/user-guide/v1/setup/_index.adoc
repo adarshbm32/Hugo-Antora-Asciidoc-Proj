@@ -1,0 +1,5 @@
+---
+title: Setup
+weight: 10
+---
+Install the required tools once, check your setup, and start a local preview.

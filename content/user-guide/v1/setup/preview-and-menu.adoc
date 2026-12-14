@@ -1,0 +1,34 @@
+---
+title: Preview locally and use the menu
+weight: 20
+description: Start the local preview server or use the Windows starter menu without typing commands.
+---
+[.lead]
+Every change you save in a documentation page shows up in your browser within a second or two.
+
+== Start the preview from a terminal
+
+Run this command from the project folder:
+
+[source,powershell]
+----
+python tools/site.py preview
+----
+
+Open the local address printed in the terminal (usually `http://localhost:1313/`). Leave the terminal window open while you work, and press kbd:[Ctrl+C] when you want to stop the server.
+
+NOTE: Saving a regular `.adoc` page reloads the browser on its own. If you edit a shared file in `snippets/` or `examples/`, stop the preview with kbd:[Ctrl+C] and start it again so Hugo picks up the change.
+
+== Use the Windows starter menu
+
+If you prefer not to type commands, double-click `Start Docs.cmd` in the project folder. On the first run, it installs Hugo and Asciidoctor inside `.tools\` if they are missing, then opens a numbered menu:
+
+. **Preview website** — starts a local preview and opens it in your browser.
+. **Create a new page** — asks for a folder path and title, creates the `.adoc` file, and opens it in Notepad.
+. **Create a new component** — sets up a fresh product or section area with its first version and starter page.
+. **Create a new version** — copies an earlier version folder and sets up the new version index.
+. **Validate links and anchors** — checks every internal link, image, download, and heading anchor.
+. **Build website for upload** — asks for your live site URL and writes the final files into `public/`.
+. **Edit site settings** — opens `hugo.toml` in Notepad.
+
+Next, learn how to {{< doclink "authoring:write-pages.adoc" "write and structure your pages" >}}.

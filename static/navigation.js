@@ -371,6 +371,8 @@
     const code = block.querySelector("code[data-lang], code[class*='language-']");
     const langMatch = code?.className.match(/language-([a-z0-9_-]+)/i);
     const lang = code?.dataset.lang || (langMatch ? langMatch[1] : "text");
+    const listingBlock = block.closest(".listingblock");
+    const titleEl = listingBlock?.querySelector(":scope > .title");
     const wrapper = document.createElement("div");
     wrapper.className = "code-block";
     block.tabIndex = 0;
@@ -378,7 +380,8 @@
     header.className = "code-tools";
     const badge = document.createElement("span");
     badge.className = "code-lang";
-    badge.textContent = lang;
+    badge.textContent = titleEl ? `${lang} · ${titleEl.textContent.trim()}` : lang;
+    if (titleEl) titleEl.remove();
     const actions = document.createElement("div");
     actions.className = "code-actions";
     const status = document.createElement("span");
@@ -418,6 +421,8 @@
 
   /* ---- Image Expand (Lightbox with Zoom) and Inline Collapse Controls ---- */
   const imagePreview = document.querySelector(".image-preview");
+  const bulkImagesBtn = document.querySelector("[data-images-toggle]");
+  const imageToggles = [];
   if (imagePreview?.showModal) {
     const display = imagePreview.querySelector("img");
     const captionEl = imagePreview.querySelector(".image-preview-caption");
@@ -436,6 +441,12 @@
     zoomInBtn?.addEventListener("click", () => setZoom(zoom + 0.25));
     zoomOutBtn?.addEventListener("click", () => setZoom(zoom - 0.25));
     zoomResetBtn?.addEventListener("click", () => setZoom(1));
+    display.addEventListener("click", () => setZoom(zoom === 1 ? 1.5 : 1));
+    imagePreview.addEventListener("keydown", (event) => {
+      if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(zoom + 0.25); }
+      else if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(zoom - 0.25); }
+      else if (event.key === "0") { event.preventDefault(); setZoom(1); }
+    });
 
     for (const image of document.querySelectorAll(".article-body img")) {
       if (!image.alt || image.closest("a, button")) continue;
@@ -464,6 +475,16 @@
       controls.append(enlargeBtn, collapseBtn);
       frame.append(image, collapsedNote, controls);
 
+      function setCollapsed(collapsed) {
+        image.hidden = collapsed;
+        collapsedNote.hidden = !collapsed;
+        frame.classList.toggle("is-collapsed", collapsed);
+        collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+        collapseBtn.textContent = collapsed ? "Expand image" : "Collapse image";
+        enlargeBtn.hidden = collapsed;
+      }
+      imageToggles.push({ setCollapsed, isCollapsed: () => image.hidden });
+
       enlargeBtn.addEventListener("click", () => {
         opener = enlargeBtn;
         display.src = image.currentSrc || image.src;
@@ -474,13 +495,21 @@
       });
 
       collapseBtn.addEventListener("click", () => {
-        const isCollapsed = !image.hidden;
-        image.hidden = isCollapsed;
-        collapsedNote.hidden = !isCollapsed;
-        frame.classList.toggle("is-collapsed", isCollapsed);
-        collapseBtn.setAttribute("aria-expanded", String(!isCollapsed));
-        collapseBtn.textContent = isCollapsed ? "Expand image" : "Collapse image";
-        enlargeBtn.hidden = isCollapsed;
+        setCollapsed(!image.hidden);
+        if (bulkImagesBtn) {
+          const allCollapsed = imageToggles.every((item) => item.isCollapsed());
+          bulkImagesBtn.setAttribute("aria-expanded", String(!allCollapsed));
+          bulkImagesBtn.querySelector("span:last-child").textContent = allCollapsed ? "Expand images" : "Collapse images";
+        }
+      });
+    }
+    if (bulkImagesBtn && imageToggles.length) {
+      bulkImagesBtn.hidden = false;
+      bulkImagesBtn.addEventListener("click", () => {
+        const collapseAll = bulkImagesBtn.getAttribute("aria-expanded") !== "false";
+        for (const item of imageToggles) item.setCollapsed(collapseAll);
+        bulkImagesBtn.setAttribute("aria-expanded", String(!collapseAll));
+        bulkImagesBtn.querySelector("span:last-child").textContent = collapseAll ? "Expand images" : "Collapse images";
       });
     }
     imagePreview.addEventListener("click", (event) => {
@@ -489,6 +518,64 @@
     imagePreview.addEventListener("close", () => {
       setZoom(1);
       opener?.focus();
+    });
+  }
+
+  /* ---- Click Heading Anchor to Copy Section Link ---- */
+  if (navigator.clipboard) {
+    const toolStatus = document.querySelector(".article-tools-status");
+    for (const anchor of document.querySelectorAll(".article-body a.anchor[href^='#']")) {
+      anchor.addEventListener("click", async () => {
+        const targetUrl = new URL(anchor.getAttribute("href"), location.href).href;
+        try {
+          await navigator.clipboard.writeText(targetUrl);
+          if (toolStatus) {
+            toolStatus.textContent = "Section link copied";
+            toolStatus.hidden = false;
+          }
+        } catch {}
+      });
+    }
+  }
+
+  /* ---- Reading Progress Bar ---- */
+  const progressBar = document.querySelector(".reading-progress-bar");
+  const articleBody = document.querySelector(".article-body");
+  if (progressBar && articleBody) {
+    let pFrame;
+    const updateProgress = () => {
+      const rect = articleBody.getBoundingClientRect();
+      const total = Math.max(1, articleBody.offsetHeight - window.innerHeight * 0.6);
+      const passed = Math.min(total, Math.max(0, -rect.top + 80));
+      progressBar.style.transform = `scaleX(${passed / total})`;
+    };
+    addEventListener("scroll", () => {
+      cancelAnimationFrame(pFrame);
+      pFrame = requestAnimationFrame(updateProgress);
+    }, { passive: true });
+    updateProgress();
+  }
+
+  /* ---- Keyboard Shortcuts Help Dialog (?) & Reading View Shortcut (R) ---- */
+  const shortcutsDialog = document.querySelector(".shortcuts-dialog");
+  if (shortcutsDialog?.showModal) {
+    let sOpener;
+    shortcutsDialog.querySelector(".shortcuts-close")?.addEventListener("click", () => shortcutsDialog.close());
+    shortcutsDialog.addEventListener("click", (event) => {
+      if (event.target === shortcutsDialog) shortcutsDialog.close();
+    });
+    shortcutsDialog.addEventListener("close", () => sOpener?.focus());
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (shortcutsDialog.open) shortcutsDialog.close();
+        else { sOpener = document.activeElement; shortcutsDialog.showModal(); }
+      } else if (event.key.toLowerCase() === "r" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const readingBtn = document.querySelector("[data-reading-view]");
+        if (readingBtn) { event.preventDefault(); readingBtn.click(); }
+      }
     });
   }
 

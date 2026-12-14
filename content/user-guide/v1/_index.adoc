@@ -1,0 +1,5 @@
+---
+title: Version 1
+weight: 10
+---
+Use these pages to install the tools, write documentation, and push your site live.

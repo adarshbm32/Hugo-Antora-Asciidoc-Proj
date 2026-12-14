@@ -50,6 +50,7 @@
         </button>
       </div>
     </div>
+    <div class="reading-progress" aria-hidden="true"><div class="reading-progress-bar"></div></div>
   </header>
   {{ partial "context-bar.html" . }}
   <div class="shell">
@@ -98,6 +99,7 @@
     </main>
   </div>
   {{ partial "search-modal.html" . }}
+  {{ partial "shortcuts-modal.html" . }}
   {{ partial "footer.html" . }}
 </body>
 </html>
