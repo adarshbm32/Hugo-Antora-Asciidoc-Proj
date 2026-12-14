@@ -1,0 +1,43 @@
+{{ $current := . }}
+{{ $parts := split (strings.TrimPrefix "/" .Path) "/" }}
+{{ $activeComp := "" }}
+{{ $activeVer := "" }}
+{{ with .FirstSection }}{{ if not .IsHome }}{{ $activeComp = .LinkTitle }}{{ end }}{{ end }}
+{{ if ge (len $parts) 2 }}
+  {{ with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) }}
+    {{ if .IsSection }}{{ $activeVer = .Params.displayVersion | default .LinkTitle }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ if site.Home.Sections }}
+<div class="nav-explore">
+  <details class="nav-explore-panel">
+    <summary class="nav-explore-toggle">
+      <span class="nav-explore-current">
+        <span class="nav-explore-title">{{ $activeComp | default site.Title }}</span>
+        {{ with $activeVer }}<span class="nav-explore-version">{{ . }}</span>{{ end }}
+      </span>
+      <span class="ui-icon icon-chevron-expand" aria-hidden="true"></span>
+    </summary>
+    <div class="nav-explore-drawer">
+      <p class="nav-explore-heading">Components &amp; Versions</p>
+      <ul class="nav-explore-components">
+        {{ range site.Home.Sections.ByWeight }}
+        <li class="nav-explore-component">
+          <a class="nav-explore-comp-link" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+          {{ if .Sections }}
+          <ul class="nav-explore-versions">
+            {{ range .Sections.ByWeight }}
+            {{ $vLabel := .Params.displayVersion | default .LinkTitle }}
+            <li>
+              <a href="{{ .RelPermalink }}"{{ if or (eq . $current) (.IsAncestor $current) }} aria-current="true"{{ end }}>{{ $vLabel }}</a>
+            </li>
+            {{ end }}
+          </ul>
+          {{ end }}
+        </li>
+        {{ end }}
+      </ul>
+    </div>
+  </details>
+</div>
+{{ end }}

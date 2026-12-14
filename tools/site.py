@@ -166,19 +166,118 @@ def new_page(relative_path, title, weight=100, source=ROOT):
     return target
 
 
+def new_component(slug, title, version="v1", version_title="Version 1", source=ROOT):
+    """Scaffold a new component with initial version, overview module, and landing page."""
+    clean = slug.strip("/").lower()
+    if not clean or not clean.replace("-", "").isalnum():
+        raise ValueError("Component folder name must use lowercase letters, numbers, and hyphens.")
+    comp_dir = source / "content" / clean
+    if comp_dir.exists():
+        raise ValueError(f"Component already exists: {comp_dir.relative_to(source)}")
+    ver_dir = comp_dir / version
+    mod_dir = ver_dir / "overview"
+    mod_dir.mkdir(parents=True, exist_ok=True)
+    (comp_dir / "_index.adoc").write_text(
+        f"---\ntitle: {title}\ndescription: Documentation for {title}.\nweight: 50\n---\n",
+        encoding="utf-8",
+    )
+    (ver_dir / "_index.adoc").write_text(
+        f"---\ntitle: {version_title}\nweight: 10\n---\n",
+        encoding="utf-8",
+    )
+    (mod_dir / "_index.adoc").write_text(
+        "---\ntitle: Overview\nweight: 10\n---\n",
+        encoding="utf-8",
+    )
+    (mod_dir / "getting-started.adoc").write_text(
+        f"---\ntitle: Get started with {title}\nweight: 10\n---\n\n"
+        f"Learn how to set up and use {title}.\n\n"
+        "== Prerequisites\n\n"
+        "* Item one\n\n"
+        "== Next steps\n\n"
+        "Add your first procedure here.\n",
+        encoding="utf-8",
+    )
+    print(f"Created component {comp_dir.relative_to(source)}")
+    return comp_dir
+
+
+def new_version(component, version, title=None, from_version=None, notice=None, source=ROOT):
+    """Create a new version folder, optionally cloning an existing version."""
+    comp_dir = source / "content" / component.strip("/")
+    if not comp_dir.is_dir():
+        raise ValueError(f"Component does not exist: {comp_dir.relative_to(source)}")
+    target = comp_dir / version.strip("/")
+    if target.exists():
+        raise ValueError(f"Version already exists: {target.relative_to(source)}")
+    version_title = title or version.upper()
+    if from_version:
+        prior = comp_dir / from_version.strip("/")
+        if not prior.is_dir():
+            raise ValueError(f"Source version does not exist: {prior.relative_to(source)}")
+        shutil.copytree(prior, target)
+        if notice:
+            prior_index = prior / "_index.adoc"
+            prior_text = prior_index.read_text(encoding="utf-8")
+            if "releaseNotice:" not in prior_text:
+                prior_text = prior_text.replace("\n---", f"\nparams:\n  releaseNotice: {notice}\n---", 1)
+                prior_index.write_text(prior_text, encoding="utf-8")
+    else:
+        (target / "overview").mkdir(parents=True, exist_ok=True)
+        (target / "overview" / "_index.adoc").write_text("---\ntitle: Overview\nweight: 10\n---\n", encoding="utf-8")
+    (target / "_index.adoc").write_text(f"---\ntitle: {version_title}\nweight: 5\n---\n", encoding="utf-8")
+    print(f"Created version {target.relative_to(source)}")
+    return target
+
+
+def doctor(source=ROOT):
+    """Check Hugo, Ruby, Asciidoctor, and site configuration."""
+    env = os.environ.copy()
+    tools = source / ".tools"
+    if (tools / "hugo.exe").is_file():
+        env["PATH"] = str(tools) + os.pathsep + env["PATH"]
+    checks = []
+    for cmd in ("hugo", "ruby", "asciidoctor"):
+        exe = shutil.which(cmd, path=env["PATH"])
+        if not exe:
+            raise FileNotFoundError(2, f"{cmd} is not installed", cmd)
+        out = subprocess.run([exe, "--version"] if cmd != "hugo" else [exe, "version"],
+                             env=env, capture_output=True, text=True, check=True)
+        checks.append(f"{cmd}: {out.stdout.strip().splitlines()[0]}")
+    if not (source / "hugo.toml").is_file():
+        raise ValueError("Missing hugo.toml in project root.")
+    if not (source / "content").is_dir():
+        raise ValueError("Missing content/ directory in project root.")
+    for line in checks:
+        print(line)
+    print("Environment check passed.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("preview", "check", "build", "new"))
-    parser.add_argument("target", nargs="?", help="Content path for 'new' (e.g. field-guide/v2/start/my-page).")
-    parser.add_argument("title", nargs="?", help="Page title for 'new'.")
+    parser.add_argument("action", choices=("preview", "check", "build", "new", "new-component", "new-version", "doctor"))
+    parser.add_argument("target", nargs="?", help="Path or component name for scaffolding commands.")
+    parser.add_argument("title", nargs="?", help="Title or version name for scaffolding commands.")
     parser.add_argument("--weight", type=int, default=100, help="Sort weight for 'new' (default: 100).")
+    parser.add_argument("--from-version", help="Existing version folder to clone in 'new-version'.")
+    parser.add_argument("--notice", help="Optional releaseNotice to add to the previous version.")
     parser.add_argument("--base-url", help="Override the site address for a check or build.")
     args = parser.parse_args()
     try:
-        if args.action == "new":
+        if args.action == "doctor":
+            doctor()
+        elif args.action == "new":
             if not args.target or not args.title:
                 parser.error("Usage: python tools/site.py new <folder/page-name> \"Page title\"")
             new_page(args.target, args.title, args.weight)
+        elif args.action == "new-component":
+            if not args.target or not args.title:
+                parser.error("Usage: python tools/site.py new-component <slug> \"Component title\"")
+            new_component(args.target, args.title)
+        elif args.action == "new-version":
+            if not args.target or not args.title:
+                parser.error("Usage: python tools/site.py new-version <component> <version-slug> [--from-version v1]")
+            new_version(args.target, args.title, from_version=args.from_version, notice=args.notice)
         elif args.action == "preview":
             if args.base_url:
                 parser.error("--base-url applies to check and build.")

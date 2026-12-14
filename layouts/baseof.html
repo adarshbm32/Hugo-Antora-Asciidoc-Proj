@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
   <script>
+    window.Prism = { manual: true };
     (() => {
       try {
         const saved = localStorage.getItem("docs-theme") || "auto";
@@ -27,12 +28,14 @@
   <script src="{{ "vendor/minisearch/index.js" | relURL }}" defer></script>
   <script src="{{ "navigation.js" | relURL }}" defer></script>
 </head>
-<body id="page-start">
+<body id="page-start" data-mermaid="{{ "vendor/mermaid/mermaid.min.js" | relURL }}">
   <a class="skip" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="site-bar">
       <a class="site-brand" href="{{ site.Home.RelPermalink }}">
-        <span class="brand-mark" aria-hidden="true">D</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+        </span>
         <span>{{ site.Title }}</span>
       </a>
       {{ partial "directory.html" . }}
@@ -56,31 +59,34 @@
         <span>Browse documentation</span>
         <span class="ui-icon icon-chevron-down sidebar-toggle-chevron" aria-hidden="true"></span>
       </summary>
-      <nav aria-label="Documentation">
-        <div class="sidebar-head">
-          <span class="sidebar-caption" aria-hidden="true">Contents</span>
-          <div class="sidebar-bulk-actions" hidden>
-            <button type="button" class="nav-expand-all" title="Expand all sections" aria-label="Expand all sections">
-              <span class="ui-icon icon-expand-all" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="nav-collapse-all" title="Collapse all sections" aria-label="Collapse all sections">
-              <span class="ui-icon icon-collapse-all" aria-hidden="true"></span>
-            </button>
+      <div class="sidebar-inner">
+        <nav class="sidebar-scroll" aria-label="Documentation">
+          <div class="sidebar-head">
+            <span class="sidebar-caption" aria-hidden="true">Contents</span>
+            <div class="sidebar-bulk-actions" hidden>
+              <button type="button" class="nav-expand-all" title="Expand all sections" aria-label="Expand all sections">
+                <span class="ui-icon icon-expand-all" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="nav-collapse-all" title="Collapse all sections" aria-label="Collapse all sections">
+                <span class="ui-icon icon-collapse-all" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="nav-filter" hidden>
-          <label class="sr-only" for="nav-filter">Filter contents</label>
-          <div class="nav-filter-wrap">
-            <span class="ui-icon icon-search nav-filter-icon" aria-hidden="true"></span>
-            <input type="search" id="nav-filter" placeholder="Filter by title" maxlength="100" autocomplete="off" aria-controls="contents-tree">
-            <button type="button" class="nav-filter-clear" aria-label="Clear filter" hidden>
-              <span class="ui-icon icon-close" aria-hidden="true"></span>
-            </button>
+          <div class="nav-filter" hidden>
+            <label class="sr-only" for="nav-filter">Filter contents</label>
+            <div class="nav-filter-wrap">
+              <span class="ui-icon icon-search nav-filter-icon" aria-hidden="true"></span>
+              <input type="search" id="nav-filter" placeholder="Filter by title" maxlength="100" autocomplete="off" aria-controls="contents-tree">
+              <button type="button" class="nav-filter-clear" aria-label="Clear filter" hidden>
+                <span class="ui-icon icon-close" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="nav-filter-status" role="status" hidden></p>
           </div>
-          <p class="nav-filter-status" role="status" hidden></p>
-        </div>
-        <div id="contents-tree">{{ partial "tree.html" (dict "pages" site.Home.Pages "current" .) }}</div>
-      </nav>
+          <div id="contents-tree">{{ partial "tree.html" (dict "pages" site.Home.Pages "current" .) }}</div>
+        </nav>
+        {{ partial "nav-explore.html" . }}
+      </div>
     </details>
     <main id="main-content" class="{{ if .IsHome }}home-main{{ else if .Params.utility }}utility-main{{ else }}article-main{{ end }}" tabindex="-1">
       {{ if or .IsHome .Params.utility }}

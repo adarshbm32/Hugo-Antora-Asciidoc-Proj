@@ -207,9 +207,9 @@ async function run() {
     // Theme switcher & dark mode accessibility
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
+    await page.evaluate(() => scrollTo(0, 0));
     await accessibility(page);
     if (screenshotDirectory) {
-      await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: path.join(screenshotDirectory, `${engine}-dark.png`), fullPage: true });
     }
     await page.getByRole("button", { name: "Light", exact: true }).click();
@@ -229,6 +229,22 @@ async function run() {
     await page.goto(href("field-guide/v2/start/visit-checklist/"));
     await page.getByRole("link", { name: "Version 1 overview" }).click();
     assert.equal(page.url(), href("field-guide/v1/"));
+
+    // Antora explore drawer at bottom of left sidebar & rich authoring showcase
+    const exploreToggle = page.locator(".nav-explore-toggle");
+    await exploreToggle.click();
+    const exploreDrawer = page.locator(".nav-explore-drawer");
+    await exploreDrawer.waitFor();
+    await exploreDrawer.getByRole("link", { name: "Version 2" }).click();
+    assert.equal(page.url(), href("field-guide/v2/"));
+    await page.goto(href("field-guide/v2/authoring/elements/"));
+    await page.locator(".mermaid svg").waitFor({ timeout: 10000 });
+    assert(await page.locator("pre b.conum").count() >= 2);
+    assert(await page.locator(".colist li").count() >= 2);
+    const macTab = page.getByRole("tab", { name: "Linux / macOS" });
+    await macTab.click();
+    assert.equal(await macTab.getAttribute("aria-selected"), "true");
+    await accessibility(page);
 
     await page.getByRole("banner").getByRole("link", { name: "Documentation", exact: true }).click();
     assert.equal(page.url(), href(""));
@@ -276,7 +292,8 @@ async function run() {
     for (const route of [
       "field-guide/", "field-guide/v2/", "field-guide/v2/start/", firstPage,
       "field-guide/v2/start/visit-checklist/", "field-guide/v2/start/observations/",
-      "field-guide/v2/start/observations/weather/", "field-guide/v1/", "field-guide/v1/start/",
+      "field-guide/v2/start/observations/weather/", "field-guide/v2/authoring/",
+      "field-guide/v2/authoring/elements/", "field-guide/v1/", "field-guide/v1/start/",
       "field-guide/v1/start/first-page/", "equipment/", "equipment/v1/",
       "equipment/v1/reference/", "equipment/v1/reference/checklist/", "search/?q=weather",
     ]) await inspect(route);

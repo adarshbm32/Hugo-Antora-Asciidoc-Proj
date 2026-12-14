@@ -1,0 +1,6 @@
+{{- $text := .Get 0 -}}
+{{- $variant := .Get 1 | default "info" -}}
+{{- if not $text -}}
+  {{- errorf "%s: badge shortcode requires label text" .Position -}}
+{{- end -}}
+<span class="doc-badge doc-badge-{{ $variant }}">{{ $text }}</span>

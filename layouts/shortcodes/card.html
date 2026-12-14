@@ -1,0 +1,23 @@
+{{- $title := .Get "title" | default (.Get 0) -}}
+{{- $href := .Get "href" | default (.Get 1) | default "" -}}
+{{- $body := .Inner | $.Page.RenderString (dict "markup" "asciidoc") -}}
+{{- if $href -}}
+  {{- $target := $href -}}
+  {{- if not (or (hasPrefix $href "http://") (hasPrefix $href "https://") (hasPrefix $href "#")) -}}
+    {{- $clean := strings.TrimSuffix "/" $href -}}
+    {{- with site.GetPage $clean -}}
+      {{- $target = .RelPermalink -}}
+    {{- else -}}
+      {{- $target = (strings.TrimPrefix "/" $href) | relURL -}}
+    {{- end -}}
+  {{- end -}}
+  <a class="doc-card" href="{{ $target }}">
+    <strong class="doc-card-title">{{ $title }} <span class="ui-icon icon-arrow-right" aria-hidden="true"></span></strong>
+    <span class="doc-card-body">{{ $body | plainify }}</span>
+  </a>
+{{- else -}}
+  <div class="doc-card">
+    <strong class="doc-card-title">{{ $title }}</strong>
+    <div class="doc-card-body">{{ $body | safeHTML }}</div>
+  </div>
+{{- end -}}

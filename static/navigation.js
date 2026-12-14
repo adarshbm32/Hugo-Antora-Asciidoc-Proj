@@ -3,6 +3,8 @@
 
   /* ---- Theme management (Light / Dark / Auto) ---- */
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  let renderMermaidDiagrams = () => {};
+
   function applyTheme(mode) {
     const resolved = mode === "auto" ? (systemDark.matches ? "dark" : "light") : mode;
     root.dataset.themeMode = mode;
@@ -17,6 +19,7 @@
       cycle.setAttribute("title", labels[mode] || "Switch color theme");
       cycle.dataset.mode = mode;
     }
+    renderMermaidDiagrams(resolved);
   }
   const initialMode = root.dataset.themeMode || "auto";
   const cycleBtn = document.querySelector("[data-theme-cycle]");
@@ -57,8 +60,8 @@
     adjustOutline();
   }
 
-  /* ---- Header Multilevel Dropdowns & Browse Directory ---- */
-  const headerMenus = [...document.querySelectorAll(".header-dropdown, .site-directory")];
+  /* ---- Header Multilevel Dropdowns, Browse Directory & Explore Drawer ---- */
+  const headerMenus = [...document.querySelectorAll(".header-dropdown, .site-directory, .nav-explore-panel")];
   for (const menu of headerMenus) {
     const toggle = menu.querySelector(":scope > summary");
     menu.addEventListener("toggle", () => {
@@ -166,9 +169,10 @@
     });
 
     const activeLink = tree.querySelector('[aria-current="page"]');
-    if (activeLink && !compact.matches) {
+    const scrollContainer = navigation.querySelector(".sidebar-scroll");
+    if (activeLink && scrollContainer && !compact.matches) {
       requestAnimationFrame(() => {
-        const navRect = navigation.getBoundingClientRect();
+        const navRect = scrollContainer.getBoundingClientRect();
         const linkRect = activeLink.getBoundingClientRect();
         if (linkRect.top < navRect.top + 60 || linkRect.bottom > navRect.bottom - 20) {
           activeLink.scrollIntoView({ block: "nearest" });
@@ -282,16 +286,87 @@
     });
   }
 
-  /* ---- Code Blocks: Integrated Header, Syntax Highlighting, Wrap, Copy ---- */
+  /* ---- Mermaid Diagrams (Lazy-loaded only when present) ---- */
+  for (const code of document.querySelectorAll('.article-body pre code[data-lang="mermaid"], .article-body pre code.language-mermaid')) {
+    const pre = code.closest("pre");
+    const container = pre?.closest(".listingblock") || pre;
+    if (!container) continue;
+    const wrap = document.createElement("div");
+    wrap.className = "mermaid-wrap";
+    const diagram = document.createElement("div");
+    diagram.className = "mermaid";
+    diagram.textContent = code.textContent.trim();
+    wrap.append(diagram);
+    container.replaceWith(wrap);
+  }
+  const mermaidNodes = [...document.querySelectorAll(".article-body .mermaid")];
+  if (mermaidNodes.length && document.body.dataset.mermaid) {
+    for (const node of mermaidNodes) {
+      node.dataset.mermaidSrc = node.textContent.trim();
+    }
+    let mermaidLoaded;
+    renderMermaidDiagrams = async (theme) => {
+      if (!mermaidLoaded) {
+        mermaidLoaded = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = document.body.dataset.mermaid;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.append(script);
+        });
+      }
+      try {
+        await mermaidLoaded;
+        if (typeof mermaid === "undefined") return;
+        mermaid.initialize({ startOnLoad: false, theme: theme === "dark" ? "dark" : "default" });
+        for (const node of mermaidNodes) {
+          node.removeAttribute("data-processed");
+          node.textContent = node.dataset.mermaidSrc || "";
+        }
+        await mermaid.run({ nodes: mermaidNodes });
+      } catch {
+        // Leave source text readable if diagram script fails to load.
+      }
+    };
+    renderMermaidDiagrams(root.dataset.theme || "light");
+  }
+
+  /* ---- Code Blocks: Syntax Highlighting (preserving AsciiDoc callouts), Wrap, Copy ---- */
   if (typeof Prism !== "undefined") {
     for (const code of document.querySelectorAll(".article-body pre code[data-lang]")) {
       const lang = code.dataset.lang;
       if (lang && !code.classList.contains("language-" + lang)) {
         code.classList.add("language-" + lang);
       }
+      const conums = [];
+      for (const marker of code.querySelectorAll("b.conum, i.conum")) {
+        const value = marker.dataset.value || marker.textContent.replace(/[()]/g, "").trim();
+        const alpha = String(conums.length).split("").map((d) => String.fromCharCode(65 + Number(d))).join("");
+        const placeholder = `CONUMX${alpha}X`;
+        conums.push(value);
+        if (marker.tagName === "I") {
+          const sibling = marker.nextElementSibling;
+          if (sibling && sibling.tagName === "B") sibling.remove();
+        }
+        marker.replaceWith(document.createTextNode(placeholder));
+      }
+      Prism.highlightElement(code);
+      if (conums.length) {
+        code.innerHTML = code.innerHTML.replace(/CONUMX([A-J]+)X/g, (_, alpha) => {
+          const idx = Number(alpha.split("").map((c) => c.charCodeAt(0) - 65).join(""));
+          const val = conums[idx] || "";
+          return `<b class="conum">${val}</b>`;
+        });
+      }
     }
-    Prism.highlightAllUnder(document.querySelector(".article-body") || document);
   }
+  for (const conum of document.querySelectorAll(".colist i.conum[data-value]")) {
+    const val = conum.dataset.value;
+    const sibling = conum.nextElementSibling;
+    if (sibling && sibling.tagName === "B") sibling.remove();
+    conum.textContent = val;
+  }
+
   for (const block of document.querySelectorAll(".article-body pre")) {
     const code = block.querySelector("code[data-lang], code[class*='language-']");
     const langMatch = code?.className.match(/language-([a-z0-9_-]+)/i);

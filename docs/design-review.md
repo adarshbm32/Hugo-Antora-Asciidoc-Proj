@@ -41,5 +41,6 @@ The project uses its own templates, layout, and artwork, and bundles selected MI
 | Bootstrap Icons 1.13.2 | UI, navigation, callout, and toolbar icons | [MIT](https://github.com/twbs/icons/blob/main/LICENSE) |
 | Open Props 1.7.23 | Shared size, shadow, border, easing, and z-index tokens | [MIT](https://github.com/argyleink/open-props/blob/main/LICENSE) |
 | Prism 1.30.0 | Client-side syntax highlighting for code blocks | [MIT](https://github.com/PrismJS/prism/blob/master/LICENSE) |
+| Mermaid 12.4.1 | Conditional client-side diagram rendering | [MIT](https://github.com/mermaid-js/mermaid/blob/develop/LICENSE) |
 
 The exact distributed files and their license notices are in `static/vendor/` and are included in both release packages.

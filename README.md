@@ -20,15 +20,17 @@ If your computer uses `python3` instead of `python`, use that command in the ste
 
 Run `python tools/site.py preview`. Open the local address Hugo prints and choose **Field Guide** to browse the sample site. Save a page to refresh the preview. If you edit a shared file in `snippets/` or `examples/`, restart the preview to see the change. Press Ctrl+C to stop the preview.
 
-## Write a page
+## Write a page, component, or version
 
-Create a new page with one command (which also creates any missing section folders):
+Create a new page, component, or version with one command:
 
 ```text
 python tools/site.py new field-guide/v2/start/choose-a-route "Choose a route"
+python tools/site.py new-component api-guide "API Guide"
+python tools/site.py new-version field-guide v3 --from-version v2
 ```
 
-Or add one manually:
+Run `python tools/site.py doctor` at any time to verify your Hugo, Ruby, and Asciidoctor setup. Or add a page manually:
 
 1. Open `content/field-guide/v2/start/first-page.adoc` in a text editor.
 2. Save a copy next to it as `choose-a-route.adoc`. Use lowercase letters, numbers, and hyphens for new folder and file names.

@@ -12,7 +12,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 import webbrowser
 
-from tools.site import ROOT, new_page
+from tools.site import ROOT, new_component, new_page, new_version
 
 
 def preview():
@@ -64,6 +64,37 @@ def edit(path):
     subprocess.Popen(["notepad.exe", str(ROOT / path)], cwd=ROOT)
 
 
+def create_page():
+    path = input("Enter page path under content/ (e.g. field-guide/v2/start/my-page): ").strip()
+    title = input("Enter page title: ").strip()
+    if not path or not title:
+        return
+    created = new_page(path, title)
+    edit(created.relative_to(ROOT))
+
+
+def create_component():
+    slug = input("Enter component folder name (lowercase, e.g. api-guide): ").strip()
+    title = input("Enter component title (e.g. API Guide): ").strip()
+    if not slug or not title:
+        return
+    comp = new_component(slug, title)
+    edit((comp / "v1" / "overview" / "getting-started.adoc").relative_to(ROOT))
+
+
+def create_version():
+    component = input("Enter component folder name (e.g. field-guide): ").strip()
+    version = input("Enter new version folder (e.g. v3): ").strip()
+    from_version = input("Copy from existing version (optional, e.g. v2): ").strip() or None
+    if not component or not version:
+        return
+    new_version(component, version, from_version=from_version)
+
+
+def check_site():
+    subprocess.run([sys.executable, str(ROOT / "tools/site.py"), "check"], cwd=ROOT)
+
+
 def publish():
     address = input("Enter the full address of your site: ").strip()
     if not address:
@@ -76,28 +107,30 @@ def publish():
         os.startfile(ROOT / "public")
 
 
-def create_page():
-    path = input("Enter page path under content/ (e.g. field-guide/v2/start/my-page): ").strip()
-    title = input("Enter page title: ").strip()
-    if not path or not title:
-        return
-    created = new_page(path, title)
-    edit(created.relative_to(ROOT))
-
-
 def main():
     if os.name != "nt":
         raise SystemExit("This menu runs on Windows. See README.md for command-line steps.")
     actions = {
         "1": preview,
         "2": create_page,
-        "3": lambda: edit("content/field-guide/v2/start/first-page.adoc"),
-        "4": lambda: edit("hugo.toml"),
-        "5": publish,
+        "3": create_component,
+        "4": create_version,
+        "5": check_site,
+        "6": publish,
+        "7": lambda: edit("hugo.toml"),
     }
     while True:
-        print("\n1. Preview website\n2. Create a new page\n3. Edit the sample page\n4. Edit site settings"
-              "\n5. Build website for upload\n0. Exit", flush=True)
+        print(
+            "\n1. Preview website"
+            "\n2. Create a new page"
+            "\n3. Create a new component"
+            "\n4. Create a new version"
+            "\n5. Validate links and anchors"
+            "\n6. Build website for upload"
+            "\n7. Edit site settings"
+            "\n0. Exit",
+            flush=True,
+        )
         try:
             choice = input("Choose an option: ").strip()
             if choice == "0":
@@ -106,7 +139,7 @@ def main():
             if action:
                 action()
             else:
-                print("Enter a number from 0 to 5.")
+                print("Enter a number from 0 to 7.")
         except (KeyboardInterrupt, EOFError):
             return
         except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -115,4 +148,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

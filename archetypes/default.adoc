@@ -1,9 +1,15 @@
 ---
 title: "{{ replace .Name "-" " " | humanize }}"
 weight: 100
+description: Summarize what readers can do on this page.
 ---
+[.lead]
+Write one concise opening sentence explaining the goal of this page.
 
-Write one sentence that tells readers what they can do with this page.
+== Overview
 
-== First section
+Add your instructions here. Use `NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, or `CAUTION:` for callouts.
 
+== Next steps
+
+Link to related pages with `{{</* doclink "/component/version/module/page" "link text" */>}}`.

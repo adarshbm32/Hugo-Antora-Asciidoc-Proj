@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.package_theme import make_packages
-from tools.site import ROOT, build, check, new_page, publish
+from tools.site import ROOT, build, check, doctor, new_component, new_page, new_version, publish
 
 
 def copy_site(destination):
@@ -185,10 +185,18 @@ class SiteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 new_page("field-guide/v2/Tips/BadName", "Invalid", source=source)
             with patch.dict(os.environ, {"PATH": str(ROOT / ".tools") + os.pathsep + os.environ["PATH"]}):
+                doctor(source)
+                comp = new_component("api-ref", "API Reference", source=source)
+                self.assertTrue((comp / "v1" / "overview" / "getting-started.adoc").is_file())
+                ver = new_version("api-ref", "v2", title="Version 2", from_version="v1",
+                                  notice="Older release.", source=source)
+                self.assertTrue((ver / "overview" / "getting-started.adoc").is_file())
                 output = source / "out"
                 build(output, "https://example.org/", source)
                 html = (output / "field-guide/v2/tips/packing-list/index.html").read_text(encoding="utf-8")
                 self.assertIn("<h1>Packing list</h1>", html)
+                v1_html = (output / "api-ref/v1/overview/getting-started/index.html").read_text(encoding="utf-8")
+                self.assertIn("Older release.", v1_html)
 
 
 if __name__ == "__main__":

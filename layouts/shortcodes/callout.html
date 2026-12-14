@@ -1,0 +1,13 @@
+{{- $type := .Get "type" | default (.Get 0) | default "note" | lower -}}
+{{- $title := .Get "title" | default (.Get 1) | default ($type | title) -}}
+{{- $body := .Inner | $.Page.RenderString (dict "markup" "asciidoc") -}}
+<div class="admonitionblock {{ $type }}" role="note">
+  <table>
+    <tbody>
+      <tr>
+        <td class="icon"><div class="title">{{ $title }}</div></td>
+        <td class="content">{{ $body | safeHTML }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

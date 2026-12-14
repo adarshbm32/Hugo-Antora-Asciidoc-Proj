@@ -1,0 +1,125 @@
+---
+title: Technical writing elements
+weight: 10
+description: Live examples of AsciiDoc callouts, code annotations, tabs, diagrams, tables, checklists, and UI macros.
+---
+[.lead]
+Every documentation page supports standard AsciiDoc blocks alongside reusable shortcodes for tabs, badges, cards, and diagrams.
+
+== Admonitions and callouts
+
+NOTE: Notes highlight neutral background facts readers should keep in mind.
+
+TIP: Tips share practical shortcuts or recommended configurations.
+
+IMPORTANT: Important blocks draw attention to prerequisites or required settings.
+
+WARNING: Warnings alert readers to potential mistakes or data loss.
+
+CAUTION: Cautions indicate irreversible or high-risk actions.
+
+{{< callout type="tip" title="Custom callout title" >}}
+You can also use the `callout` shortcode when you want a custom heading or AsciiDoc markup inside a notice.
+{{< /callout >}}
+
+== Code blocks with callouts
+
+[source,toml]
+----
+baseURL = 'https://docs.example.com/' <1>
+title = 'Documentation'
+
+[markup.asciidocExt]
+safeMode = 'server' <2>
+----
+<1> Set `baseURL` to the final hosting address with a trailing slash.
+<2> Server mode enables reusable `include::` directives within the project folder.
+
+== Content tabs
+
+{{< tabs "cli" >}}
+{{< tab "Windows PowerShell" >}}
+Run the setup script and start the preview:
+
+[source,powershell]
+----
+.\tools\setup.ps1
+python tools/site.py preview
+----
+{{< /tab >}}
+{{< tab "Linux / macOS" >}}
+Check your toolchain and start the preview:
+
+[source,bash]
+----
+python3 tools/site.py doctor
+python3 tools/site.py preview
+----
+{{< /tab >}}
+{{< /tabs >}}
+
+== Badges, shortcuts, and UI macros
+
+Status indicators: {{< badge "Stable" "success" >}} {{< badge "Preview" "warning" >}} {{< badge "v2.0" "info" >}} {{< badge "Deprecated" "danger" >}}
+
+Press kbd:[Ctrl+K] to open quick search, choose menu:File[Save As...], and click btn:[Publish].
+
+== Checklists and definition lists
+
+* [x] Create component, version, and module folders with `_index.adoc`
+* [x] Add cross-references with `doclink` and verify with `site.py check`
+* [ ] Configure your custom domain or deploy with GitHub Pages
+
+Component:: Top-level product or documentation area.
+Version:: Release folder inside a component (for example, `v1` or `v2`).
+Module:: Topic group inside a version.
+
+== Collapsible details and tables
+
+.Optional checklist details
+[%collapsible]
+====
+Collapsible blocks keep long troubleshooting steps or sample payloads tucked away until readers need them.
+====
+
+.Supported resource families
+|===
+| Family | Location | Usage
+
+| Pages
+| `content/<component>/<version>/<module>/`
+| `.adoc` files with YAML front matter
+
+| Snippets
+| `snippets/`
+| `include::snippets/file.adoc[]`
+
+| Examples
+| `examples/`
+| `include::examples/file.txt[]`
+
+| Downloads & Images
+| `static/files/`
+| `filelink` and `docimage` shortcodes
+|===
+
+== Architecture diagram
+
+{{< mermaid >}}
+flowchart LR
+  Author["Author (.adoc)"] --> Hugo["Hugo + Asciidoctor"]
+  Hugo --> Check["Link & Anchor Validation"]
+  Check --> Search["index.json + MiniSearch"]
+  Check --> Site["Static Site (public/)"]
+{{< /mermaid >}}
+
+== Quick links
+
+{{< cards >}}
+{{< card title="Plan a field visit" href="/field-guide/v2/start/first-page/" >}}
+See image expand/collapse controls, version switching, and downloadable attachments in action.
+{{< /card >}}
+{{< card title="Equipment checklist" href="/equipment/v1/reference/checklist/" >}}
+Explore cross-component links and multi-component navigation.
+{{< /card >}}
+{{< /cards >}}

@@ -1,8 +1,16 @@
 # Organize and link documentation
 
-## Add a component, version, or module
+## Create components, versions, modules, and pages
 
-A component is a product or area of documentation. A version groups pages for a release. A module groups related topics within a version.
+Scaffold new documentation quickly with `tools/site.py`:
+
+```text
+python tools/site.py new-component api-guide "API Guide"
+python tools/site.py new-version field-guide v3 --from-version v2 --notice "Viewing Version 2."
+python tools/site.py new field-guide/v2/start/choose-a-route "Choose a route"
+```
+
+Or manage folders manually: a component is a product or area of documentation, a version groups pages for a release, and a module groups related topics within a version.
 
 ```text
 content/
@@ -59,9 +67,10 @@ In `hugo.toml`, optional `[params]` keys let you customize the shell without edi
 - `editBaseURL`: Repository content URL for **Edit** / **Edit this page** links on article pages. For pages mounted from other repositories, check that the resulting links point where you expect before enabling this setting.
 - `feedbackEnabled`: Set to `false` to hide the **Was this page helpful?** bar.
 
-## Format callouts, tabs, collapsible blocks, and shortcuts
+## Format callouts, tabs, badges, cards, and diagrams
 
-- **Callouts**: Start a paragraph with `NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, or `CAUTION:` to render a styled callout with an icon.
+- **Callouts**: Start a paragraph with `NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, or `CAUTION:`, or use `{{< callout type="tip" title="Custom title" >}}...{{< /callout >}}`.
+- **Code callouts**: Add `<1>`, `<2>` markers inside `[source,...]` code blocks and list `<1> Explanation` lines directly below the block.
 - **Collapsible blocks**: Add `[%collapsible]` above an AsciiDoc example block (`====`) so readers can expand or collapse optional details.
 - **Content tabs**: Group platform or workflow variants with `{{< tabs "group-name" >}}` and `{{< tab "Label" >}}...{{< /tab >}}`:
 
@@ -76,7 +85,8 @@ Run `hugo server`.
 {{< /tabs >}}
 ```
 
-- **Keyboard and UI macros**: Use `kbd:[Ctrl+K]`, `btn:[Save]`, or `menu:File[Save]` anywhere in page text.
+- **Badges, cards, and diagrams**: Use `{{< badge "Beta" "warning" >}}`, `{{< cards >}}{{< card title="..." href="..." >}}...{{< /card >}}{{< /cards >}}`, and `{{< mermaid >}}...{{< /mermaid >}}` (or `[source,mermaid]` blocks).
+- **Checklists, definition lists, and UI macros**: Use `* [x]` / `* [ ]`, `Term:: Definition`, `kbd:[Ctrl+K]`, `btn:[Save]`, and `menu:File[Save]`.
 
 ## Reuse text and files
 
