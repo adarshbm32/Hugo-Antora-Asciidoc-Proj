@@ -1,0 +1,8 @@
+:experimental:
+:icons: font
+:stem: latexmath
+:sectanchors:
+:source-highlighter: highlight.js
+:imagesdir: {asciidoctorconfigdir}/static/files
+:partialsdir: {asciidoctorconfigdir}/snippets
+:examplesdir: {asciidoctorconfigdir}/examples

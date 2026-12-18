@@ -3,6 +3,7 @@
   const field = document.querySelector("#query");
   const component = document.querySelector("#search-component");
   const version = document.querySelector("#search-version");
+  const topicFilter = document.querySelector("#search-topic");
   const status = document.querySelector("#search-status");
   const results = document.querySelector("#search-results");
   const browse = document.querySelector("#search-browse");
@@ -22,6 +23,10 @@
   if (component.selectedIndex < 0) component.selectedIndex = 0;
   version.value = parameters.get("version") || "";
   if (version.selectedIndex < 0) version.selectedIndex = 0;
+  if (topicFilter) {
+    topicFilter.value = parameters.get("topic") || "";
+    if (topicFilter.selectedIndex < 0) topicFilter.selectedIndex = 0;
+  }
 
   function limitVersions() {
     for (const group of version.querySelectorAll("optgroup")) {
@@ -150,9 +155,15 @@
     highlight(link, page.title, words);
     headRow.append(link);
 
-    if (page.component || page.versionTitle) {
+    if (page.component || page.versionTitle || page.topicType) {
       const badges = document.createElement("div");
       badges.className = "result-badges";
+      if (page.topicType) {
+        const tBadge = document.createElement("span");
+        tBadge.className = `result-badge topic-type-pill topic-${page.topicType}`;
+        tBadge.textContent = page.topicType.charAt(0).toUpperCase() + page.topicType.slice(1);
+        badges.append(tBadge);
+      }
       if (page.component) {
         const compBadge = document.createElement("span");
         compBadge.className = "result-badge";
@@ -210,12 +221,13 @@
     const query = field.value.trim();
     const scope = component.value;
     const release = version.value;
+    const topicType = topicFilter ? topicFilter.value : "";
     const words = [...new Set(tokenize(query))];
     results.replaceChildren();
     more.hidden = true;
     more.onclick = null;
     browse.hidden = Boolean(query);
-    clear.hidden = !query && !scope && !release;
+    clear.hidden = !query && !scope && !release && !topicType;
     status.textContent = "";
     if (!query) return;
     if (!words.length) {
@@ -227,7 +239,8 @@
       const pages = await loadIndex();
       if (revision !== generation) return;
       const scoped = pages.filter((page) => (!scope || page.component === scope)
-        && (!release || page.version === release));
+        && (!release || page.version === release)
+        && (!topicType || page.topicType === topicType));
       const phrase = words.join(" ");
       let matches = scoped.map((page) => score(page, words, phrase)).filter(Boolean)
         .sort((left, right) => right.rank - left.rank || left.page.title.localeCompare(right.page.title));
@@ -268,11 +281,21 @@
   function updateURL() {
     const url = new URL(location.href);
     url.searchParams.delete("focus");
-    for (const [key, value] of [["component", component.value], ["version", version.value], ["q", field.value.trim()]]) {
+    const pairs = [["component", component.value], ["version", version.value], ["q", field.value.trim()]];
+    if (topicFilter) pairs.push(["topic", topicFilter.value]);
+    for (const [key, value] of pairs) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
     history.replaceState(null, "", url);
+  }
+
+  if (topicFilter) {
+    topicFilter.addEventListener("change", () => {
+      clearTimeout(timer);
+      updateURL();
+      search();
+    });
   }
 
   field.addEventListener("input", () => {

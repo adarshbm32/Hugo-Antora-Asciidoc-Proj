@@ -1,0 +1,62 @@
+= Tutorial: Filter editions & publish
+:page-topic-type: task
+:page-description: Step-by-step workflow to exclude internal or legacy sections with .ditaval rules, flag beta content, validate links, and build production output.
+
+[.prereq]
+Have at least one component configured in `site.yml` with `keys:` and conditional `[audience=...]` or `[edition=...]` blocks.
+
+When publishing public external documentation alongside internal team notes or paid editions, use build-time `.ditaval` filtering so excluded content never ships in HTML or search `index.json`.
+
+== Configure, validate, and publish editions
+
+[.steps]
+. Choose YAML profiling rules or an OASIS `.ditaval` XML file
++
+[tabs,group="ditaval-mode"]
+====
+YAML in site.yml::
++
+[source,yaml,highlight="2..8"]
+----
+profiling:
+  exclude:
+    audience: [internal]
+    platform: [legacy]
+  flag:
+    edition:
+      enterprise: Enterprise only
+----
+
+OASIS .ditaval XML::
++
+[source,xml]
+----
+<val>
+  <prop att="audience" val="internal" action="exclude"/>
+  <prop att="platform" val="legacy" action="exclude"/>
+  <prop att="edition" val="enterprise" action="flag"/>
+</val>
+----
++
+Reference it from `site.yml` with `ditaval: filter.ditaval`.
+====
+. Check which sections or full topics get excluded vs flagged
++
+* **Header exclusion:** Adding `:page-audience: internal` drops that entire page from production HTML, navigation, and `index.json`.
+* **Block exclusion:** Adding `[audience=internal]` removes only that paragraph, step, or section from the AST before Hugo builds the page.
+* **Flagging:** Matching `[edition=enterprise]` keeps the block visible with an accent border and pill badge (`Enterprise only`).
+. Validate every generated link, anchor, and key before shipping
++
+Run `npx docs-cli check` so broken `keyref:` targets, missing `conref::` sections, or dead `reltable:` entries fail fast cleanly.
+. Build production output atomically
++
+[source,bash]
+----
+npx docs-cli build --base-url https://docs.example.com/
+----
+
+[.result]
+`public/` contains only the editions permitted by your `.ditaval` rules, zero excluded internal text leaks into `index.json`, and every relationship card stays valid.
+
+[.postreq]
+Next: xref:workflow-checklist.adoc[Workflow checklist & fixes].

@@ -97,7 +97,7 @@ async function run() {
     await navigation.getByRole("button", { name: "Collapse all sections" }).click();
     assert.equal(await navigation.getByRole("link", { name: "Equipment checklist" }).isVisible(), false);
     let branch = navigation;
-    for (const label of ["Field Guide", "Version 2", "Get started", "Observations"]) {
+    for (const label of ["Field Guide", "Get started", "Observations"]) {
       const summary = branch.locator("summary").getByText(label, { exact: true });
       await summary.press("Enter");
       branch = summary.locator("..");
@@ -243,20 +243,66 @@ async function run() {
     await page.getByRole("link", { name: "Version 1 overview" }).click();
     assert.equal(page.url(), href("field-guide/v1/"));
 
-    // Antora explore drawer at bottom of left sidebar & rich authoring showcase
+    // Antora explore drawer & rich authoring showcase (Mermaid, code callouts, tabs)
     const exploreToggle = page.locator(".nav-explore-toggle");
     await exploreToggle.click();
     const exploreDrawer = page.locator(".nav-explore-drawer");
     await exploreDrawer.waitFor();
     await exploreDrawer.getByRole("link", { name: "Version 2" }).click();
     assert.equal(page.url(), href("field-guide/v2/"));
-    await page.goto(href("field-guide/v2/authoring/elements/"));
+    await page.goto(href("guide/v1/authoring/blocks-and-macros/"));
     await page.locator(".mermaid svg").waitFor({ timeout: 10000 });
+    await page.locator(".graphviz-diagram svg").waitFor({ timeout: 10000 });
+    await page.locator(".nomnoml-diagram svg").waitFor({ timeout: 10000 });
+    await page.locator(".wavedrom-diagram svg").waitFor({ timeout: 10000 });
+    await page.locator(".chart-diagram canvas").waitFor({ timeout: 10000 });
+    await page.locator(".article-body .katex").first().waitFor({ timeout: 10000 });
+    await page.locator(".article-body .doc-emoji").first().waitFor();
+    await page.locator(".article-body .code-line-hl").first().waitFor();
+    const firstDiagEnlarge = page.locator(".diagram-enlarge-btn").first();
+    await firstDiagEnlarge.click();
+    const diagDialog = page.getByRole("dialog", { name: "Diagram preview" });
+    await diagDialog.locator(".diagram-preview-svg svg").waitFor();
+    await diagDialog.getByRole("button", { name: "Close image" }).click();
+    assert.equal(await diagDialog.isVisible(), false);
+    const firstDiagCollapse = page.locator(".diagram-collapse-btn").first();
+    await firstDiagCollapse.click();
+    assert.equal(await firstDiagCollapse.getAttribute("aria-expanded"), "false");
+    await firstDiagCollapse.click();
+    assert.equal(await firstDiagCollapse.getAttribute("aria-expanded"), "true");
+    await accessibility(page);
     assert(await page.locator("pre b.conum").count() >= 2);
     assert(await page.locator(".colist li").count() >= 2);
-    const macTab = page.getByRole("tab", { name: "Linux / macOS" });
-    await macTab.click();
-    assert.equal(await macTab.getAttribute("aria-selected"), "true");
+    await page.goto(href("guide/v1/setup/files-and-folders/"));
+    await page.locator(".graphviz-diagram svg").waitFor({ timeout: 10000 });
+    await accessibility(page);
+    await page.goto(href("guide/v1/setup/config/"));
+    await page.locator(".nomnoml-diagram svg").waitFor({ timeout: 10000 });
+    await accessibility(page);
+    await page.goto(href("guide/v1/setup/install/"));
+    await page.locator(".mermaid svg").waitFor({ timeout: 10000 });
+    const ghTab = page.getByRole("tab", { name: "GitHub fallback" });
+    await ghTab.click();
+    assert.equal(await ghTab.getAttribute("aria-selected"), "true");
+    await accessibility(page);
+
+    await page.goto(href("guide/v1/authoring/reuse-and-profiling/"));
+    await page.locator(".topic-type-pill.topic-concept").waitFor();
+    await page.locator(".reltable-nav").waitFor();
+    await page.locator(".dita-term").first().waitFor();
+    const platFilter = page.locator("#profile-select-platform");
+    await platFilter.waitFor();
+    await platFilter.selectOption("windows");
+    assert.equal(await page.locator('[data-cond-platform="linux"]').isVisible(), false);
+    assert.equal(await page.locator('[data-cond-platform="windows"]').isVisible(), true);
+    await platFilter.selectOption("all");
+    assert.equal(await page.locator('[data-cond-platform="linux"]').isVisible(), true);
+    await accessibility(page);
+
+    await page.goto(href("guide/v1/dita-workflow/tutorial-task-topic/"));
+    await page.locator(".topic-type-pill.topic-task").waitFor();
+    await page.locator(".reltable-nav").waitFor();
+    assert.match(await page.locator(".article-body").innerText(), /npx docs-cli check/);
     await accessibility(page);
 
     await page.getByRole("banner").getByRole("link", { name: "Documentation", exact: true }).click();
@@ -302,18 +348,22 @@ async function run() {
       await page.getByLabel("Search terms").press("Enter");
       await waitForText(page.getByRole("status"), message);
     }
+    await page.getByLabel("Search terms").fill("preview");
+    await page.getByLabel("Topic type", { exact: true }).selectOption("task");
+    await page.getByRole("list", { name: "Search results" }).getByRole("link", { name: "Install and run", exact: true }).waitFor();
+    await page.getByLabel("Topic type", { exact: true }).selectOption("");
     for (const route of [
+      "guide/", "guide/v1/", "guide/v1/setup/", "guide/v1/setup/install/", "guide/v1/setup/files-and-folders/", "guide/v1/setup/config/", "guide/v1/setup/editors/",
+      "guide/v1/authoring/", "guide/v1/authoring/pages-and-links/", "guide/v1/authoring/blocks-and-macros/", "guide/v1/authoring/reuse-and-profiling/",
+      "guide/v1/authoring/versions-and-publish/", "guide/v1/authoring/cli-and-search/",
+      "guide/v1/dita-workflow/", "guide/v1/dita-workflow/workflow-overview/", "guide/v1/dita-workflow/tutorial-task-topic/",
+      "guide/v1/dita-workflow/tutorial-ditaval-publish/", "guide/v1/dita-workflow/workflow-checklist/",
       "field-guide/", "field-guide/v2/", "field-guide/v2/start/", firstPage,
       "field-guide/v2/start/visit-checklist/", "field-guide/v2/start/observations/",
-      "field-guide/v2/start/observations/weather/", "field-guide/v2/authoring/",
-      "field-guide/v2/authoring/elements/", "field-guide/v1/", "field-guide/v1/start/",
+      "field-guide/v2/start/observations/weather/", "field-guide/v1/", "field-guide/v1/start/",
       "field-guide/v1/start/first-page/", "equipment/", "equipment/v1/",
       "equipment/v1/reference/", "equipment/v1/reference/checklist/",
-      "user-guide/", "user-guide/v1/", "user-guide/v1/setup/", "user-guide/v1/setup/install/",
-      "user-guide/v1/setup/preview-and-menu/", "user-guide/v1/authoring/",
-      "user-guide/v1/authoring/write-pages/", "user-guide/v1/authoring/images-and-links/",
-      "user-guide/v1/authoring/reuse-and-versions/", "user-guide/v1/publishing/",
-      "user-guide/v1/publishing/check-and-publish/", "search/?q=weather",
+      "search/?q=weather",
     ]) await inspect(route);
     await waitForText(page.getByRole("status"), /results?/);
     await accessibility(page);
@@ -351,7 +401,7 @@ async function run() {
     assert.match(await fallbackMessage.textContent(), /Search requires JavaScript/);
     const fallbackNavigation = fallback.getByRole("navigation", { name: "Documentation", exact: true });
     await fallbackNavigation.locator("summary").getByText("Field Guide", { exact: true }).click();
-    assert(await fallbackNavigation.locator("summary").getByText("Version 2", { exact: true }).isVisible());
+    assert(await fallbackNavigation.locator("summary").getByText("Get started", { exact: true }).isVisible());
 
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 920 });

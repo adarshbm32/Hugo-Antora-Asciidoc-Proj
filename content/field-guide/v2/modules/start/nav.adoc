@@ -1,0 +1,5 @@
+.Get started
+* xref:first-page.adoc[Plan a field visit]
+* xref:visit-checklist.adoc[Field visit checklist]
+* xref:observations/index.adoc[Observations]
+** xref:observations/weather.adoc[Record weather conditions]

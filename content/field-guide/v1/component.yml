@@ -1,0 +1,7 @@
+name: field-guide
+title: Field Guide
+version: "1"
+display_version: Version 1
+release_notice: You are viewing an older version of the Field Guide.
+nav:
+  - modules/start/nav.adoc

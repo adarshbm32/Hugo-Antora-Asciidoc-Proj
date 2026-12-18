@@ -1,5 +1,0 @@
----
-title: Equipment
-description: Find the supplies and checklists for a field visit.
-weight: 20
----

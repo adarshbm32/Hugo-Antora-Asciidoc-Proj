@@ -1,22 +1,46 @@
 {{ $current := .current }}
-<ul>
+{{ $depth := .depth | default 0 }}
+<ul class="tree-list tree-depth-{{ $depth }}">
   {{ range .pages.ByWeight }}
   {{ if not .Params.utility }}
-  <li>
-    {{ if and .IsSection .Pages }}
+  <li class="tree-item">
+    {{ $children := .Pages.ByWeight }}
+    {{ $navNodes := false }}
+    {{ if and (eq $depth 0) (gt (len $children) 0) }}
+      {{ $activeVer := index $children 0 }}
+      {{ range $children }}
+        {{ if or (eq . $current) (.IsAncestor $current) }}
+          {{ $activeVer = . }}
+        {{ end }}
+      {{ end }}
+      {{ with index site.Data.nav.versions $activeVer.Path }}
+        {{ $navNodes = . }}
+      {{ else }}
+        {{ if and $activeVer $activeVer.IsSection (gt (len (where $activeVer.Pages "IsSection" true)) 0) }}
+          {{ $children = $activeVer.Pages.ByWeight }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if or $navNodes (and .IsSection $children) }}
     <details data-section="{{ .Path }}"{{ if or (eq . $current) (.IsAncestor $current) }} open{{ end }}>
-      <summary>
-        <span class="ui-icon icon-chevron-right tree-chevron" aria-hidden="true"></span>{{ .Params.displayVersion | default .LinkTitle }}
+      <summary class="tree-summary tree-summary-d{{ $depth }}">
+        {{ .LinkTitle }}<span class="ui-icon icon-chevron-right tree-chevron" aria-hidden="true"></span>
       </summary>
-      <ul>
-        <li>
-          <a class="tree-overview" href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>Overview<span class="sr-only"> of {{ .LinkTitle }}</span></a>
+      {{ if or (in .TableOfContents "<a ") .Params.navOverview }}
+      <ul class="tree-list tree-overview-list">
+        <li class="tree-item">
+          <a class="tree-link tree-overview" href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>Overview<span class="sr-only"> of {{ .LinkTitle }}</span></a>
         </li>
       </ul>
-      {{ partial "tree.html" (dict "pages" .Pages "current" $current) }}
+      {{ end }}
+      {{ if $navNodes }}
+        {{ partial "nav-nodes.html" (dict "nodes" $navNodes "current" $current "depth" 1) }}
+      {{ else }}
+        {{ partial "tree.html" (dict "pages" $children "current" $current "depth" (add $depth 1)) }}
+      {{ end }}
     </details>
     {{ else }}
-    <a href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+    <a class="tree-link" href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
     {{ end }}
   </li>
   {{ end }}

@@ -1,0 +1,22 @@
+{{- $page := .page -}}
+{{- $raw := .path -}}
+{{- $clean := strings.TrimPrefix "files/" (strings.TrimPrefix "image$" $raw) -}}
+{{- $parts := split (strings.TrimPrefix "/" $page.Path) "/" -}}
+{{- $resolvedRel := printf "files/%s" $clean -}}
+{{- $found := false -}}
+{{- $stage := site.Params.stageDir | default "" -}}
+{{- if ge (len $parts) 3 -}}
+  {{- $scoped := printf "files/%s/%s/%s/%s" (index $parts 0) (index $parts 1) (index $parts 2) $clean -}}
+  {{- if and $stage (fileExists (printf "%s/static/%s" $stage $scoped)) -}}
+    {{- $resolvedRel = $scoped -}}
+    {{- $found = true -}}
+  {{- else if fileExists (printf "static/%s" $scoped) -}}
+    {{- $resolvedRel = $scoped -}}
+    {{- $found = true -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $found) (fileExists (printf "static/files/%s" $clean)) -}}
+  {{- $resolvedRel = printf "files/%s" $clean -}}
+  {{- $found = true -}}
+{{- end -}}
+{{- return (dict "url" ($resolvedRel | relURL) "rel" $resolvedRel "found" $found) -}}

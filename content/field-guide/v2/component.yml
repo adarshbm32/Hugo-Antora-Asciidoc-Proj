@@ -1,0 +1,9 @@
+name: field-guide
+title: Field Guide
+description: Plan a visit, choose a route, and record what you observe.
+version: "2"
+display_version: Version 2
+component_weight: 10
+start_page: start:first-page.adoc
+nav:
+  - modules/start/nav.adoc

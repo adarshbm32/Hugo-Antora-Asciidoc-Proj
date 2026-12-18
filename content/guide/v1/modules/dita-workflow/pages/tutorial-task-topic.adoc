@@ -1,0 +1,68 @@
+= Tutorial: Build a reusable task topic
+:page-topic-type: task
+:page-description: Hands-on tutorial—create keys, write a semantic task topic with prereq/steps/result, transclude a block with conref, and add live platform filtering.
+
+[.prereq]
+Confirm you can run preview locally using keyref:min-runtime[] (see keyref:guide-install[]).
+
+In this tutorial you create a complete, single-sourced task topic in under five minutes. Every block below demonstrates live syntax running right on this page.
+
+== Walk through the workflow
+
+[.steps]
+. Declare indirect keys in `component.yml`
++
+Add reusable targets under `keys:` so neither version links nor runtime strings break when files move:
++
+[source,yaml,highlight="2..4"]
+----
+keys:
+  min-runtime: "Node.js 20+"
+  cli-verify: dita-workflow:partial$prereq-cli.adoc
+  guide-install: v1@guide:setup:install.adoc
+----
+. Write a tagged reusable snippet
++
+Save shared snippets inside `partials/` with `// tag::verify[]` and `// end::verify[]` markers (for example `content/guide/v1/modules/dita-workflow/partials/prereq-cli.adoc`).
+. Author the typed `.adoc` task topic
++
+Start with `:page-topic-type: task`, a one-line `[.shortdesc]`, semantic slots (`[.prereq]`, `[.steps]`, `[.result]`, `[.postreq]`), `keyref:`, and a `conkeyref::` transclusion:
++
+[source,asciidoc]
+----
+= Configure your workspace
+:page-topic-type: task
+
+[.prereq]
+Install keyref:min-runtime[].
+
+[.steps]
+. Validate links across every page
++
+conkeyref::cli-verify[tag=verify]
+----
+. Tag platform-specific instructions for live switching
++
+Add `[platform=windows]` or `[platform=linux]` above any block. Switch the **Filter view** selector at the top of this article to watch the cards below toggle automatically:
+
+[platform=windows]
+****
+**Windows step:** Run preview in PowerShell or launch `Start Docs.cmd` from Explorer.
+****
+
+[platform=linux]
+****
+**Linux / macOS step:** Run preview from bash/zsh (`npx docs-cli preview`).
+****
+
+== Live `conref::` transclusion output
+
+The box below was pulled live at build time from `dita-workflow:partial$prereq-cli.adoc[tag=verify]` via `` `+conkeyref::cli-verify[tag=verify]+` ``:
+
+conkeyref::cli-verify[tag=verify]
+
+[.result]
+Your task page now carries a **Task** badge, zero hardcoded runtime strings, a single-sourced CLI snippet, and a live **Platform** switcher for readers.
+
+[.postreq]
+Next: xref:tutorial-ditaval-publish.adoc[Tutorial: Filter editions & publish].

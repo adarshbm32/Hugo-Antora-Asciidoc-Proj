@@ -1,0 +1,16 @@
+{{- $nodes := .nodes -}}
+{{- $current := .current -}}
+{{- $found := false -}}
+{{- range $nodes -}}
+  {{- if and .path (not .anchor) -}}
+    {{- with site.GetPage .path -}}
+      {{- if eq . $current -}}{{- $found = true -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (not $found) (gt (len .children) 0) -}}
+    {{- if partial "nav-has-current.html" (dict "nodes" .children "current" $current) -}}
+      {{- $found = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $found -}}

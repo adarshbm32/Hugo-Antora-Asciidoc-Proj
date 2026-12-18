@@ -1,0 +1,6 @@
+// tag::verify[]
+[source,bash]
+----
+npx docs-cli check
+----
+// end::verify[]

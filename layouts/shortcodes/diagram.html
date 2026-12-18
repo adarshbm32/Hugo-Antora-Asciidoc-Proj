@@ -1,0 +1,15 @@
+{{- $type := (.Get "type" | default "mermaid") | lower -}}
+{{- $kind := cond (eq $type "dot") "graphviz" $type -}}
+{{- $engine := .Get "engine" -}}
+{{- $caption := .Get "caption" -}}
+{{- if eq $kind "mermaid" -}}
+<figure class="diagram-block mermaid-wrap" data-diagram="mermaid"{{ with $engine }} data-diagram-engine="{{ . }}"{{ end }}>
+  <div class="mermaid">{{ .Inner | strings.TrimSpace }}</div>
+  {{- with $caption }}<figcaption class="diagram-caption">{{ . }}</figcaption>{{ end }}
+</figure>
+{{- else -}}
+<figure class="diagram-block {{ $kind }}-wrap" data-diagram="{{ $kind }}"{{ with $engine }} data-diagram-engine="{{ . }}"{{ end }}>
+  <div class="diagram-stage {{ $kind }}-diagram"><pre class="diagram-src">{{ .Inner | strings.TrimSpace }}</pre></div>
+  {{- with $caption }}<figcaption class="diagram-caption">{{ . }}</figcaption>{{ end }}
+</figure>
+{{- end -}}

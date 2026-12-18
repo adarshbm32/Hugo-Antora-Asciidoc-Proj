@@ -1,0 +1,206 @@
+= Authoring syntax & blocks
+:page-topic-type: reference
+:page-description: Copy-pasteable reference for steps, tabs, cards, diagrams, endpoints, directory trees, callouts, code blocks, and FAQs.
+
+Every block below uses pure AsciiDoc—no HTML wrappers or Hugo shortcodes required.
+
+== Numbered procedure steps (`[.steps]`)
+
+Source:
+
+[source,asciidoc]
+----
+[.steps]
+. Install Node.js 20+
++
+Verify with `node --version`.
+. Preview locally
++
+Run `npx docs-cli preview`.
+----
+
+Rendered output:
+
+[.steps]
+. Install Node.js 20+
++
+Verify with `node --version`.
+. Preview locally
++
+Run `npx docs-cli preview`.
+
+== Content tabs (`[tabs]`)
+
+Tabs with matching `group` names stay synced when readers switch between pages:
+
+[source,asciidoc]
+------
+[tabs,group="shell"]
+====
+PowerShell::
++
+[source,powershell]
+----
+npx docs-cli check
+----
+
+Bash::
++
+[source,bash]
+----
+npx docs-cli check
+----
+====
+------
+
+== Navigation & summary cards (`[cards]`)
+
+[cards]
+====
+xref:install.adoc[Install and run]:: Set up Node.js, Hugo, and local preview in minutes.
+xref:pages-and-links.adoc[Pages, links & assets]:: Write `.adoc` or `.md` pages with `xref:` validation and module assets.
+====
+
+[source,asciidoc]
+----
+[cards]
+====
+xref:install.adoc[Install and run]:: Summary text here.
+xref:pages-and-links.adoc[Pages, links & assets]:: Summary text here.
+====
+----
+
+== API endpoints (`http:`), badges (`badge:`), and UI macros
+
+* Status badges: `` `+badge:Stable[success]+` `` → badge:Stable[success] · badge:Beta[warning] · badge:v2.0[info] · badge:Deprecated[danger]
+* Endpoints: `` `+http:GET[/v1/visits/{id}]+` `` → http:GET[/v1/visits/{id}] · http:POST[/v1/visits] · http:PATCH[/v1/visits/{id}] · http:DELETE[/v1/visits/{id}]
+* Emojis & definitions: `:rocket:` renders offline (:rocket: :white_check_mark: :sparkles:), and `abbr:CLI[Command Line Interface]` renders abbr:CLI[Command Line Interface].
+* Keyboard & menu macros: Press kbd:[Ctrl+K] for quick search, open menu:File[Save], and choose btn:[Publish].
+
+== Callouts, line highlighting & collapsible blocks
+
+TIP: Use `NOTE:`, `TIP:`, `IMPORTANT:`, `WARNING:`, or `CAUTION:` at the start of a paragraph.
+
+[source,yaml,highlight="2..3"]
+----
+site:
+  title: My Docs <1>
+  url: https://docs.example.com/ <2>
+----
+<1> Shown in header and footer (`highlight="2..3"` highlights lines 2 and 3).
+<2> Keep the trailing slash.
+
+.Optional troubleshooting details
+[%collapsible]
+====
+Wrap long payloads or optional steps in `[%collapsible]` above `====` so readers can expand them only when needed.
+====
+
+== Diagrams & math plugins
+
+All diagram and math engines run **100% locally in the browser** from `static/vendor/`—no Ruby, Java, or external diagram server needed. Every diagram block supports a `.Caption` line above it, light/dark auto-theming, **Enlarge**, **Collapse**, and **Copy source** buttons, plus fenced Markdown blocks (```` ```mermaid ````, ```` ```dot ````, ```` ```nomnoml ````, ```` ```wavedrom ````, ```` ```chart ````).
+
+=== Mermaid (`[mermaid]`)
+
+Supports flowcharts, sequence diagrams, state machines, ER diagrams, Gantt charts, class diagrams, mindmaps, and git graphs:
+
+.Request flow rendered with Mermaid
+[mermaid]
+....
+sequenceDiagram
+  Author->>CLI: npx docs-cli check
+  CLI->>Builder: Compile site.yml & content/
+  Builder-->>Author: Validate links, anchors & index.json
+....
+
+=== Graphviz / DOT (`[graphviz]` / `[dot]`)
+
+Render dependency graphs, architectures, and state transitions using WebAssembly Graphviz (`dot`, `neato`, `fdp`, `circo`, `twopi` via `[graphviz,engine=neato]`):
+
+.Component resolution graph rendered with Graphviz
+[graphviz]
+....
+digraph Deps {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fontsize=11];
+  cli [label="bin/cli.mjs"];
+  prep [label="prepare stage"];
+  adoc [label="asciidoctor-cli.mjs"];
+  hugo [label="Hugo 0.155.3"];
+  cli -> prep -> hugo;
+  hugo -> adoc [dir=both, label="HTML per .adoc"];
+}
+....
+
+=== Nomnoml (`[nomnoml]`)
+
+Concise text-based UML, class, and box architecture diagrams:
+
+.Package module structure in Nomnoml
+[nomnoml]
+....
+#direction: right
+[Authoring] -> [Prepare Tree]
+[Prepare Tree] -> [Hugo Engine]
+[Hugo Engine] -> [Static Output|HTML;Search JSON;Vendor JS]
+....
+
+=== WaveDrom (`[wavedrom]`)
+
+Digital timing, bus cycles, and protocol waveforms from clean JSON:
+
+.Documentation watch-and-rebuild cycle in WaveDrom
+[wavedrom]
+....
+{
+  "signal": [
+    { "name": "file-watch", "wave": "0.10........" },
+    { "name": "prepare",    "wave": "0..10......." },
+    { "name": "hugo-build", "wave": "0...1..0...." },
+    { "name": "browser",    "wave": "x......=.=..", "data": ["stale", "reload"] }
+  ]
+}
+....
+
+=== Chart.js (`[chart]`)
+
+Interactive bar, line, pie, and radar charts using YAML or JSON data:
+
+.Sample build timing breakdown (Chart.js)
+[chart]
+....
+type: bar
+data:
+  labels:
+    - Prepare stage
+    - AsciiDoc compile
+    - Hugo HTML + JSON
+    - Link audit
+  datasets:
+    - label: Time (ms)
+      data: [120, 480, 310, 95]
+      backgroundColor: ["#0284c7", "#0f766e", "#0369a1", "#b45309"]
+      borderRadius: 6
+....
+
+=== Mathematical formulas (`[stem]` & `stem:[...]`)
+
+Inline math renders cleanly with `` `+stem:[E = mc^2]+` `` → stem:[E = mc^2], or block formulas with `[stem]`:
+
+[stem]
+++++
+\text{SearchScore}(q, d) = \sum_{t \in q} \text{tf-idf}(t, d) \cdot \text{boost}(t)
+++++
+
+== Q&A FAQs (`[qanda]`) and Checklists
+
+[qanda]
+Do contributors need Ruby installed?::
+No. AsciiDoc runs via `@asciidoctor/core` on Node.js.
+Can `.adoc` and `.md` files live in the same module?::
+Yes. Drop either format inside `modules/<module>/pages/`.
+
+* [x] Write pages in `modules/<module>/pages/`
+* [x] Run `npx docs-cli check` before publishing
+
+Next: xref:versions-and-publish.adoc[Versions & publishing].

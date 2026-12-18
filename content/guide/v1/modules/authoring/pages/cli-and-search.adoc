@@ -1,0 +1,48 @@
+= CLI commands & search
+:page-topic-type: troubleshooting
+:page-description: Command reference for docs-cli, keyboard shortcuts, offline browser search, and troubleshooting.
+
+== CLI command reference
+
+All commands work via `npx docs-cli <command>` (or `npm run <command>` inside this repo):
+
+[horizontal]
+`init [dir]`:: Scaffold a standalone project (`package.json`, `site.yml`, `.asciidoctorconfig`, `content/`).
+`setup`:: Download and SHA-256 verify Hugo `0.155.3` (Windows/Linux) and write `.tools/asciidoctor*` shims.
+`doctor`:: Confirm `hugo`, `node`, `asciidoctor`, `site.yml`, and `content/` are ready.
+`preview`:: Start local dev server (`http://localhost:1313/`) with live reload and drafts visible.
+`new <comp/ver/mod/page> "Title"`:: Create a new `.adoc` page and add it automatically to `nav.adoc`.
+`new-component <slug> "Title"`:: Create a new component with `component.yml`, `.asciidoctorconfig`, `nav.adoc`, and starter page.
+`new-version <comp> <ver>`:: Add or clone (`--from-version v1 --notice "..."`) a release version.
+`check [--base-url URL]`:: Build in temp dir and fail on any broken link, `#anchor`, asset, or duplicate ID.
+`build [--base-url URL] [--destination dir]`:: Validate and atomically write production HTML into `public/` (or `--destination`).
+
+== Offline browser search & shortcuts
+
+Hugo builds `index.json` alongside HTML pages using titles, descriptions, heading anchors, and plain text. Search runs entirely client-side with MiniSearch spelling recovery and accent-insensitive matching.
+
+[horizontal]
+`Ctrl+K` or `/`:: Open quick search modal with component filter.
+`Alt+Shift+K`:: Open full search page with component/version filters and excerpts.
+`[` / `]`:: Jump to previous or next page in reading sequence.
+`R`:: Toggle wide Reading View (hides left and right panels).
+`?`:: Open keyboard shortcuts dialog.
+
+== Common fixes
+
+[.symptom]
+****
+`build` stops with `"Set site.url in site.yml"`.
+****
+
+[.cause]
+`site.url` still points to `` `+https://example.org/+` ``.
+
+[.remedy]
+Replace `site.url` in `site.yml` with your live URL (or pass `` `+--base-url https://docs.example.com/+` ``).
+
+[qanda]
+Why did `check` report a missing `#anchor` or page target?::
+Check spelling in `xref:` or add `[[anchor-id]]` above the target heading so incoming links survive heading edits.
+Why didn't a page appear in production `public/`?::
+Remove `:page-draft: true` when the page is ready to publish.

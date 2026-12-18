@@ -1,0 +1,38 @@
+{{ $nodes := .nodes }}
+{{ $current := .current }}
+{{ $depth := .depth | default 1 }}
+<ul class="tree-list tree-depth-{{ $depth }}">
+  {{ range $nodes }}
+    {{ $nodeAnchor := .anchor | default "" }}
+    {{ $nodeHref := .href | default "" }}
+    {{ $isCur := false }}
+    {{ if .path }}
+      {{ with site.GetPage .path }}
+        {{ $nodeHref = printf "%s%s" .RelPermalink $nodeAnchor }}
+        {{ if and (eq . $current) (not $nodeAnchor) }}{{ $isCur = true }}{{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if gt (len .children) 0 }}
+      {{ $branchOpen := or $isCur (partial "nav-has-current.html" (dict "nodes" .children "current" $current)) }}
+      <li class="tree-item">
+        <details data-section="{{ .key }}"{{ if $branchOpen }} open{{ end }}>
+          <summary class="tree-summary tree-summary-d{{ $depth }}">
+            {{ .title }}<span class="ui-icon icon-chevron-right tree-chevron" aria-hidden="true"></span>
+          </summary>
+          {{ if and .showOverview $nodeHref }}
+          <ul class="tree-list tree-overview-list">
+            <li class="tree-item">
+              <a class="tree-link tree-overview" href="{{ $nodeHref }}"{{ if $isCur }} aria-current="page"{{ end }}>Overview<span class="sr-only"> of {{ .title }}</span></a>
+            </li>
+          </ul>
+          {{ end }}
+          {{ partial "nav-nodes.html" (dict "nodes" .children "current" $current "depth" (add $depth 1)) }}
+        </details>
+      </li>
+    {{ else if $nodeHref }}
+      <li class="tree-item">
+        <a class="tree-link" href="{{ $nodeHref }}"{{ if $isCur }} aria-current="page"{{ end }}>{{ .title }}</a>
+      </li>
+    {{ end }}
+  {{ end }}
+</ul>

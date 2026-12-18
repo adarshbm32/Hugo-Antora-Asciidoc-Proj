@@ -1,3 +1,5 @@
-<div class="mermaid-wrap">
+{{- $caption := .Get "caption" -}}
+<figure class="diagram-block mermaid-wrap" data-diagram="mermaid">
   <div class="mermaid">{{ .Inner | strings.TrimSpace }}</div>
-</div>
+  {{- with $caption }}<figcaption class="diagram-caption">{{ . }}</figcaption>{{ end }}
+</figure>

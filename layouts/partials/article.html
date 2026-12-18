@@ -1,4 +1,5 @@
-{{ $content := .Content | replaceRE `(<h[2-4][^>]*>)<a class="anchor" href="#([^"]+)"></a>(.*?)(</h[2-4]>)` `$1$3 <a class="anchor" href="#$2" aria-label="Section link: $2"></a>$4` | safeHTML }}
+{{ $resolved := partial "resolve-antora.html" (dict "page" . "content" .Content) }}
+{{ $content := $resolved | replaceRE `(<h[2-4][^>]*>)<a class="anchor" href="#([^"]+)"></a>(.*?)(</h[2-4]>)` `$1$3 <a class="anchor" href="#$2" aria-label="Section link: $2"></a>$4` | safeHTML }}
 {{ $toc := .TableOfContents }}
 {{ $hasOutline := in $toc "<a " }}
 {{ $parts := split (strings.TrimPrefix "/" .Path) "/" }}
@@ -25,10 +26,16 @@
       {{ with .Description }}<p class="article-description">{{ . }}</p>{{ end }}
       <div class="article-toolbar-row">
         <div class="article-meta">
-          <span>Article</span>
+          {{ $topicType := .Params.topicType | default "" }}
+          {{ if $topicType }}
+            <span class="topic-type-pill topic-{{ $topicType }}">{{ $topicType | title }}</span>
+          {{ else }}
+            <span>Article</span>
+          {{ end }}
           {{ with $componentName }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}
           {{ with $versionLabel }}<span aria-hidden="true">·</span><span>{{ . }}</span>{{ end }}
           <span aria-hidden="true">·</span><span>{{ .ReadingTime }} min read</span>
+          {{ if .Draft }}<span aria-hidden="true">·</span><span class="doc-badge doc-badge-warning">Draft</span>{{ end }}
         </div>
         <div class="article-tools" hidden>
           <button type="button" data-page-copy hidden><span class="ui-icon icon-link" aria-hidden="true"></span><span>Copy link</span></button>
@@ -36,8 +43,10 @@
           <button type="button" data-reading-view aria-pressed="false"><span class="ui-icon icon-book" aria-hidden="true"></span><span>Reading view</span></button>
           <button type="button" data-images-toggle aria-expanded="true" hidden><span class="ui-icon icon-collapse-all" aria-hidden="true"></span><span>Collapse images</span></button>
           {{ with site.Params.editBaseURL }}
-            {{ with $.File }}
-              <a class="article-tool-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (replace .Path "\\" "/") }}"><span class="ui-icon icon-edit" aria-hidden="true"></span><span>Edit</span></a>
+            {{ $editRel := $.Params.sourceFile }}
+            {{ if not $editRel }}{{ with $.File }}{{ $editRel = replace .Path "\\" "/" }}{{ end }}{{ end }}
+            {{ with $editRel }}
+              <a class="article-tool-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (strings.TrimPrefix "content/" .) }}"><span class="ui-icon icon-edit" aria-hidden="true"></span><span>Edit</span></a>
             {{ end }}
           {{ end }}
           <span class="article-tools-status" role="status" hidden></span>
@@ -45,6 +54,7 @@
       </div>
     {{ end }}
     {{ partial "versions.html" . }}
+    <div class="profile-bar" hidden aria-label="Content profile filters"></div>
   </header>
   {{ if $hasOutline }}
     <aside class="article-outline" aria-labelledby="page-outline-label">
@@ -61,6 +71,11 @@
   <div class="article-body">
     {{ $content }}
     {{ if .IsSection }}
+      {{ with .Params.startPage }}
+        {{ with site.GetPage . }}
+          <p class="start-page-cta"><a class="primary-action" href="{{ .RelPermalink }}">Start with {{ .LinkTitle }} <span class="ui-icon icon-arrow-right" aria-hidden="true"></span></a></p>
+        {{ end }}
+      {{ end }}
       {{ with .Pages.ByWeight }}
         <ul class="topics">
           {{ range . }}
@@ -85,10 +100,51 @@
         <p class="feedback-status" role="status" hidden></p>
       </section>
       {{ end }}
+      {{- $relKey := printf "/%s" (strings.TrimSuffix "/_index" (strings.TrimPrefix "/" .Path)) -}}
+      {{- with index site.Data.reltable $relKey -}}
+        {{- $relObj := . -}}
+        {{- $groups := slice
+          (dict "key" "concepts" "heading" "Related concepts")
+          (dict "key" "tasks" "heading" "Related tasks")
+          (dict "key" "references" "heading" "Related reference")
+          (dict "key" "troubleshooting" "heading" "Related troubleshooting")
+          (dict "key" "related" "heading" "Related topics")
+        -}}
+        {{- $hasAny := or (gt (len ($relObj.concepts | default slice)) 0) (gt (len ($relObj.tasks | default slice)) 0) (gt (len ($relObj.references | default slice)) 0) (gt (len ($relObj.troubleshooting | default slice)) 0) (gt (len ($relObj.related | default slice)) 0) -}}
+        {{- if $hasAny -}}
+        <nav class="reltable-nav" aria-label="Related information">
+          <h2 class="reltable-heading">Related topics</h2>
+          <div class="reltable-groups">
+            {{- range $groups -}}
+              {{- $items := index $relObj .key -}}
+              {{- if $items -}}
+                <section class="reltable-group">
+                  <h3>{{ .heading }}</h3>
+                  <ul>
+                    {{- range $items -}}
+                      {{- $targetPage := site.GetPage .path -}}
+                      {{- $href := cond (ne $targetPage nil) $targetPage.RelPermalink (.path | relURL) -}}
+                      <li>
+                        <a href="{{ $href }}">
+                          <strong>{{ .title }}</strong>
+                          {{- with .description }}<span>{{ . }}</span>{{ end }}
+                        </a>
+                      </li>
+                    {{- end -}}
+                  </ul>
+                </section>
+              {{- end -}}
+            {{- end -}}
+          </div>
+        </nav>
+        {{- end -}}
+      {{- end -}}
       {{ partial "page-links.html" . }}
       {{ with site.Params.editBaseURL }}
-        {{ with $.File }}
-          <p class="edit-link"><a href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (replace .Path "\\" "/") }}"><span class="ui-icon icon-edit" aria-hidden="true"></span>Edit this page</a></p>
+        {{ $editRel := $.Params.sourceFile }}
+        {{ if not $editRel }}{{ with $.File }}{{ $editRel = replace .Path "\\" "/" }}{{ end }}{{ end }}
+        {{ with $editRel }}
+          <p class="edit-link"><a href="{{ printf "%s/%s" (strings.TrimSuffix "/" site.Params.editBaseURL) (strings.TrimPrefix "content/" .) }}"><span class="ui-icon icon-edit" aria-hidden="true"></span>Edit this page</a></p>
         {{ end }}
       {{ end }}
     {{ end }}

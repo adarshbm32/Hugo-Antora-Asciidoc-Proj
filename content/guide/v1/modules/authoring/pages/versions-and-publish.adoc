@@ -1,0 +1,43 @@
+= Versions & publishing
+:page-topic-type: task
+:page-description: Scaffold components and versions, run pre-publish link checks, and deploy to GitHub Pages or static hosts.
+
+== Components & versions
+
+[source,bash]
+----
+npx docs-cli new-component api-guide "API Guide" <1>
+npx docs-cli new-version field-guide v3 --from-version v2 --notice "Viewing v2." <2>
+----
+<1> Creates `content/api-guide/v1/component.yml`, `modules/overview/nav.adoc`, and a starter page.
+<2> Copies `v2/` to `v3/`, updates `component.yml`, and adds `release_notice` to `v2/component.yml`.
+
+Keep matching module and page filenames across versions so the **Version** pills jump directly to the same topic in the other release. Missing pages fall back cleanly to that version's overview page.
+
+== Validate and build locally
+
+[.steps]
+. Update `site.url` in `site.yml`
++
+Set `site.url` to your real hosting address ending with `/` (for example `https://docs.example.com/manual/`).
+. Check links, anchors, and search data
++
+[source,bash]
+----
+npx docs-cli check
+----
+. Build the output folder
++
+[source,bash]
+----
+npx docs-cli build <1>
+----
+<1> Builds into a temp directory and swaps `public/` only after every check succeeds.
+
+Upload the **contents** of `public/` (including `index.json`) to Netlify, Cloudflare Pages, S3, or any static host.
+
+== Deploy automatically to GitHub Pages
+
+Push to `main` and set **Settings → Pages → Source** to **GitHub Actions**. The workflow at `.github/workflows/deploy.yml` installs Node dependencies and Hugo, validates every link, builds with the Pages URL, and deploys `_site/`.
+
+Next: xref:cli-and-search.adoc[CLI commands & search].

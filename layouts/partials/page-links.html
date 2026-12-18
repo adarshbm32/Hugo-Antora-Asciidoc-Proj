@@ -1,13 +1,25 @@
 {{- $current := . -}}
 {{- $parts := split (strings.TrimPrefix "/" .Path) "/" -}}
 {{- $scope := .FirstSection -}}
+{{- $navSeq := false -}}
 {{- if ge (len $parts) 2 -}}
   {{- with site.GetPage (printf "/%s/%s" (index $parts 0) (index $parts 1)) -}}
-    {{- if .IsSection -}}{{- $scope = . -}}{{- end -}}
+    {{- if .IsSection -}}
+      {{- $scope = . -}}
+      {{- with index site.Data.nav.sequences .Path -}}
+        {{- $navSeq = . -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- $ordered := slice -}}
-{{- if and $scope (not $scope.IsHome) -}}
+{{- if $navSeq -}}
+  {{- range $navSeq -}}
+    {{- with site.GetPage . -}}
+      {{- $ordered = $ordered | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if and $scope (not $scope.IsHome) -}}
   {{- $ordered = partial "flatten-pages.html" $scope -}}
 {{- else -}}
   {{- $ordered = .CurrentSection.RegularPages.ByWeight -}}

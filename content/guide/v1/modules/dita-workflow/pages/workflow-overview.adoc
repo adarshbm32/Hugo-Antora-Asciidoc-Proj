@@ -1,0 +1,64 @@
+= DITA authoring workflow overview
+:page-topic-type: concept
+:page-description: End-to-end DITA workflow—plan topics by type, reuse fragments with keyref and conref, wire reltable links, and publish filtered editions.
+
+[.shortdesc]
+A modular documentation team saves hours each release by writing every topic once, separating navigation from topic files, and generating reader-specific outputs without duplicating files.
+
+.Daily DITA authoring and publishing workflow
+[mermaid]
+....
+flowchart LR
+  Plan[1. Choose topic type<br/>concept / task / ref / trouble] --> Write[2. Write topic<br/>+ shortdesc]
+  Write --> Reuse[3. Replace hardcodes<br/>keyref: & conref::]
+  Reuse --> Profile[4. Tag conditions<br/>platform / audience]
+  Profile --> Map[5. Wire nav.adoc<br/>& reltable:]
+  Map --> Filter[6. Run docs-cli check<br/>& .ditaval build]
+....
+
+== How map files assemble topics
+
+Think of your project in two clean layers:
+
+* **Topics (`` `+modules/*/pages/*.adoc+` ``):** Focused articles typed as **Concept**, **Task**, **Reference**, or **Troubleshooting**, each starting with a clear `[.shortdesc]`.
+* **Maps (`site.yml`, `component.yml`, `nav.adoc`):** Central wiring that defines reading order, term:keyref[] destinations, `glossary:` definitions, term:reltable[] cross-links, and term:ditaval[] filters.
+
+.How map definitions flow into built topic pages
+[graphviz]
+....
+digraph DitaFlow {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fontsize=11];
+  comp [label="component.yml\n(keys + reltable)"];
+  site [label="site.yml\n(glossary + ditaval)"];
+  frag [label="partials/ & source pages\n(tagged slices)"];
+  topic [label="Topic .adoc\n(task / concept / ref)"];
+  out [label="Published HTML\n+ Profile Filter Bar\n+ Related Topics", shape=ellipse];
+
+  comp -> topic [label="keyref / reltable"];
+  site -> topic [label="term / exclude / flag"];
+  frag -> topic [label="conref / conkeyref"];
+  topic -> out [label="docs-cli build"];
+}
+....
+
+== Five-stage team routine
+
+[.steps]
+. Decide the topic type before writing
++
+Ask what the reader needs right now: understanding (*concept*), action (*task*), lookup (*reference*), or recovery (*troubleshooting*). Never mix a long conceptual essay inside a step-by-step setup task.
+. Externalize shared strings and URLs under `keys:`
++
+If a CLI binary name, minimum Node version, or partner URL changes across releases, keep it once inside `component.yml` instead of hunting across forty pages.
+. Transclude repeated prerequisites or steps via `conref::`
++
+Keep warning banners, verification commands, or shared steps in one file (`partials/` or a canonical page) and pull them inline with `conref::` or `conkeyref::`.
+. Add `platform=` or `audience=` only where behaviour diverges
++
+Instead of maintaining separate Windows and Linux pages, tag the two differing blocks cleanly and let readers switch views interactively—or strip internal notes with `.ditaval`.
+. Connect related topics inside `reltable:`
++
+Register links between concepts, tasks, and troubleshooting topics centrally in `component.yml` instead of typing manual footer links in each file.
+
+Next: xref:tutorial-task-topic.adoc[Tutorial: Build a reusable task topic].

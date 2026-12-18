@@ -1,0 +1,114 @@
+= Install and run
+:page-topic-type: task
+:page-description: Set up a new or existing documentation project with Node.js via npm or GitHub—no Ruby or Python required.
+
+[.prereq]
+Ensure keyref:min-runtime[] is installed. On macOS, install Hugo separately with Homebrew.
+
+.Zero-Ruby setup and preview workflow
+[mermaid]
+....
+flowchart LR
+  A[Node.js 20+] --> B[npm install & setup]
+  B --> C[Download verified Hugo binary]
+  C --> D[Compile site.yml + content/]
+  D --> E[Hugo + Asciidoctor.js build HTML & search JSON]
+  E --> F[Live server at localhost:1313]
+....
+
+== Start a new site anywhere
+
+[tabs,group="install"]
+====
+npm registry::
++
+[source,bash]
+----
+npx docs-cli init my-docs <1>
+cd my-docs
+npm install
+npx docs-cli preview <2>
+----
+<1> Creates `package.json`, `site.yml`, `.asciidoctorconfig`, `content/docs/v1/component.yml`, `nav.adoc`, and a welcome page.
+<2> Downloads Hugo `0.155.3` (Windows/Linux) if missing and serves `http://localhost:1313/`.
+
+GitHub fallback::
++
+[source,bash]
+----
+npx github:adarshbm32/Hugo-Antora-Asciidoc-Proj init my-docs <1>
+cd my-docs
+npm install
+npx docs-cli preview
+----
+<1> Installs directly from GitHub if an npm release is unavailable.
+
+macOS / Custom Hugo::
++
+[source,bash]
+----
+brew install hugo <1>
+npx github:adarshbm32/Hugo-Antora-Asciidoc-Proj init my-docs
+cd my-docs
+npm install
+npx docs-cli preview
+----
+<1> On macOS, install Hugo with Homebrew first; the CLI uses the `hugo` binary on your `PATH`.
+====
+
+Your initialized repository only needs your config and content files—layouts, search, scripts, and CSS load from `node_modules/`:
+
+[tree]
+....
+my-docs/
+  package.json
+  site.yml
+  .asciidoctorconfig
+  content/
+    docs/
+      v1/
+        component.yml
+        modules/
+          start/
+            .asciidoctorconfig
+            nav.adoc
+            images/
+            attachments/
+            partials/
+            examples/
+            pages/
+              welcome.adoc
+....
+
+== Run inside this repository
+
+[.steps]
+. Install dependencies and fetch Hugo once
++
+[source,bash]
+----
+npm install
+npm run setup
+----
+. Verify every required tool
++
+[source,bash]
+----
+npm run doctor <1>
+----
+<1> Checks `hugo`, `node`, `asciidoctor`, `site.yml`, and `content/`.
+. Start live local preview
++
+[source,bash]
+----
+npm run preview
+----
+
+[.result]
+Open `http://localhost:1313/`. Preview includes draft pages (`:page-draft: true`) and reloads automatically whenever you edit `.adoc`, `.md`, `nav.adoc`, `component.yml`, `site.yml`, `snippets/`, or `examples/`.
+
+[.postreq]
+[platform=windows]
+On Windows, double-click `Start Docs.cmd` if you prefer a numbered terminal menu.
+
+Next: xref:files-and-folders.adoc[Directory & file structure].

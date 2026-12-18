@@ -1,0 +1,19 @@
+{{- $lang := .Type | lower -}}
+{{- $title := .Attributes.title | default .Attributes.caption -}}
+{{- $engine := .Attributes.engine -}}
+{{- if eq $lang "mermaid" -}}
+<figure class="diagram-block mermaid-wrap" data-diagram="mermaid">
+  <div class="mermaid">{{ .Inner | strings.TrimSpace }}</div>
+  {{- with $title }}<figcaption class="diagram-caption">{{ . }}</figcaption>{{ end }}
+</figure>
+{{- else if in (slice "graphviz" "dot" "nomnoml" "wavedrom" "chart") $lang -}}
+{{- $kind := cond (eq $lang "dot") "graphviz" $lang -}}
+<figure class="diagram-block {{ $kind }}-wrap" data-diagram="{{ $kind }}"{{ with $engine }} data-diagram-engine="{{ . }}"{{ end }}>
+  <div class="diagram-stage {{ $kind }}-diagram"><pre class="diagram-src">{{ .Inner | strings.TrimSpace }}</pre></div>
+  {{- with $title }}<figcaption class="diagram-caption">{{ . }}</figcaption>{{ end }}
+</figure>
+{{- else if in (slice "math" "latex" "katex") $lang -}}
+<div class="stemblock"><div class="content">\[{{ .Inner | strings.TrimSpace }}\]</div></div>
+{{- else -}}
+<pre><code{{ if $lang }} class="language-{{ $lang }}" data-lang="{{ $lang }}"{{ end }}>{{ .Inner }}</code></pre>
+{{- end -}}

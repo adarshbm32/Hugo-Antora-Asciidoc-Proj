@@ -1,0 +1,48 @@
+{{- $page := .page -}}
+{{- $reference := .reference -}}
+{{- $position := .position | default $page.Path -}}
+{{- $parts := split $reference "#" -}}
+{{- $path := index $parts 0 -}}
+{{- $currentParts := split (strings.TrimPrefix "/" $page.Path) "/" -}}
+{{- $curComponent := "" -}}
+{{- $curVersion := "" -}}
+{{- $curModule := "" -}}
+{{- if ge (len $currentParts) 1 -}}{{- $curComponent = index $currentParts 0 -}}{{- end -}}
+{{- if ge (len $currentParts) 2 -}}{{- $curVersion = index $currentParts 1 -}}{{- end -}}
+{{- if ge (len $currentParts) 3 -}}{{- $curModule = index $currentParts 2 -}}{{- end -}}
+{{- /* Full Antora coordinate: version@component:module:page.adoc */ -}}
+{{- range findRESubmatch `^([a-z0-9][a-z0-9.-]*)@([a-z0-9][a-z0-9-]*):([a-z0-9][a-z0-9-]*):([a-z0-9][a-z0-9/-]*)[.](adoc|md)$` $path -}}
+  {{- $path = printf "/%s/%s/%s/%s" (index . 2) (index . 1) (index . 3) (index . 4) -}}
+{{- end -}}
+{{- /* Component-scoped coordinate: version@module:page.adoc (current component) */ -}}
+{{- if and (not (hasPrefix $path "/")) $curComponent -}}
+  {{- range findRESubmatch `^([a-z0-9][a-z0-9.-]*)@([a-z0-9][a-z0-9-]*):([a-z0-9][a-z0-9/-]*)[.](adoc|md)$` $path -}}
+    {{- $path = printf "/%s/%s/%s/%s" $curComponent (index . 1) (index . 2) (index . 3) -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Module-scoped coordinate: module:page.adoc (current component & version) */ -}}
+{{- if and (not (hasPrefix $path "/")) $curComponent $curVersion -}}
+  {{- range findRESubmatch `^([a-z0-9][a-z0-9-]*):([a-z0-9][a-z0-9/-]*)[.](adoc|md)$` $path -}}
+    {{- $path = printf "/%s/%s/%s/%s" $curComponent $curVersion (index . 1) (index . 2) -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Same-module shorthand: page.adoc */ -}}
+{{- if and (not (hasPrefix $path "/")) $curComponent $curVersion $curModule -}}
+  {{- range findRESubmatch `^([a-z0-9][a-z0-9/-]*)[.](adoc|md)$` $path -}}
+    {{- $path = printf "/%s/%s/%s/%s" $curComponent $curVersion $curModule (index . 1) -}}
+  {{- end -}}
+{{- end -}}
+{{- $path = strings.TrimSuffix "/_index" $path -}}
+{{- $anchor := "" -}}
+{{- if eq (len $parts) 2 -}}{{- $anchor = printf "#%s" (index $parts 1) -}}{{- end -}}
+{{- $result := dict "href" "" "title" "" "description" "" -}}
+{{- if or (not (hasPrefix $path "/")) (gt (len $parts) 2) (and (eq (len $parts) 2) (eq $anchor "#")) -}}
+  {{- errorf "%s: target %q is not a valid page coordinate or content path" $position $reference -}}
+{{- else -}}
+  {{- with site.GetPage $path -}}
+    {{- $result = dict "href" (printf "%s%s" .RelPermalink $anchor) "title" .LinkTitle "description" .Description -}}
+  {{- else -}}
+    {{- errorf "%s: doclink target %q does not exist" $position $path -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

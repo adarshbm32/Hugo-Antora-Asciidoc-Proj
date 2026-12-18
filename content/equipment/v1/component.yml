@@ -1,0 +1,8 @@
+name: equipment
+title: Equipment
+description: Find the supplies and checklists for a field visit.
+version: "1"
+display_version: Version 1
+component_weight: 20
+nav:
+  - modules/reference/nav.adoc

@@ -11,7 +11,8 @@
     {{- range findRESubmatch `<a href="#([^"]+)">(.+?)</a>` .TableOfContents -}}
       {{- $headings = $headings | append (dict "id" (index . 1) "title" (index . 2 | plainify | htmlUnescape)) -}}
     {{- end -}}
-    {{- $text := printf "%s %s" .Description .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- $resolved := partial "resolve-antora.html" (dict "page" . "content" .Content) -}}
+    {{- $text := printf "%s %s" .Description ($resolved | plainify) | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
     {{- $component := "" -}}
     {{- with .FirstSection -}}{{- if not .IsHome -}}{{- $component = .LinkTitle -}}{{- end -}}{{- end -}}
     {{- $version := "" -}}
@@ -31,7 +32,8 @@
         {{- if .IsSection -}}{{- $module = .LinkTitle -}}{{- end -}}
       {{- end -}}
     {{- end -}}
-    {{- $index = $index | append (dict "title" .Title "url" .RelPermalink "context" (delimit $context " / ") "component" $component "version" $version "versionTitle" $versionTitle "module" $module "description" .Description "readingTime" .ReadingTime "headings" $headings "text" $text) -}}
+    {{- $topicType := .Params.topicType | default "" -}}
+    {{- $index = $index | append (dict "title" .Title "url" .RelPermalink "context" (delimit $context " / ") "component" $component "version" $version "versionTitle" $versionTitle "module" $module "topicType" $topicType "description" .Description "readingTime" .ReadingTime "headings" $headings "text" $text) -}}
   {{- end -}}
 {{- end -}}
 {{- $index | jsonify -}}

@@ -13,6 +13,6 @@ Use the **Windows starter** archive if you want sample pages and a menu for prev
 3. Optional: add `[params]` settings for `tagline`, `copyright`, `editBaseURL`, or `feedbackEnabled = false` to customize the footer and article actions.
 4. In your site folder, run `hugo server`. Open the local address Hugo prints. Check the navigation, light/dark switcher, and quick search (`Ctrl+K` or `/`).
 
-Use Hugo 0.155.3 and Asciidoctor 2.0.26 to match the tested releases. The theme uses Hugo's Asciidoctor integration to render pages, and the home JSON output powers browser search. The theme's navigation is organized around `content/component/version/module/`. Keep an `_index.adoc` in each folder you want to show as a navigation group. See the sample pages and authoring guide in `exampleSite/`.
+Use Hugo 0.155.3 with Asciidoctor.js 4.4.0 (`@asciidoctor/core`, or Ruby Asciidoctor 2.0.26) to match the tested releases. The theme uses Hugo's Asciidoctor integration to render pages, and the home JSON output powers browser search. The theme's navigation is organized around `content/component/version/module/`. Keep an `_index.adoc` in each folder you want to show as a navigation group. See the sample pages and authoring guide in `exampleSite/`.
 
 Licensed under the MIT License (`LICENSE`).

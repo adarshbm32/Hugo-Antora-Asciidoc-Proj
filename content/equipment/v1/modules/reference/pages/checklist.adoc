@@ -1,0 +1,9 @@
+= Equipment checklist
+
+[[essentials]]
+== Essentials
+
+* A printed map
+* A notebook and pencil
+
+xref:v2@field-guide:start:first-page.adoc#prepare[Prepare for your field visit].

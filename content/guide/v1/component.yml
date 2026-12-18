@@ -1,0 +1,31 @@
+name: guide
+title: Setup & Authoring
+description: Setup, configuration, AsciiDoc writing, and publishing notes.
+version: "1"
+display_version: Version 1
+component_weight: 5
+start_page: setup:install.adoc
+keys:
+  min-runtime: "Node.js 20+"
+  cli-verify: dita-workflow:partial$prereq-cli.adoc
+reltable:
+  - task: setup:install.adoc
+    concept: setup:config.adoc
+    reference: setup:files-and-folders.adoc
+    troubleshooting: authoring:cli-and-search.adoc
+  - concept:
+      - authoring:pages-and-links.adoc
+      - authoring:reuse-and-profiling.adoc
+    reference:
+      - authoring:blocks-and-macros.adoc
+      - setup:editors.adoc
+    task: authoring:versions-and-publish.adoc
+  - concept: dita-workflow:workflow-overview.adoc
+    task:
+      - dita-workflow:tutorial-task-topic.adoc
+      - dita-workflow:tutorial-ditaval-publish.adoc
+    reference: dita-workflow:workflow-checklist.adoc
+nav:
+  - modules/setup/nav.adoc
+  - modules/authoring/nav.adoc
+  - modules/dita-workflow/nav.adoc

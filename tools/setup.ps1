@@ -1,10 +1,10 @@
-# Install the pinned Hugo and Asciidoctor versions for this project.
+# Install the pinned Hugo and Asciidoctor.js tools for this project (no Ruby needed).
 $ErrorActionPreference = 'Stop'
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64' -or $env:OS -ne 'Windows_NT') {
     throw 'This setup script supports 64-bit Windows. See README.md for manual setup.'
 }
-Get-Command ruby, gem, python -ErrorAction Stop | Out-Null
-ruby --version
+Get-Command node, npm, python -ErrorAction Stop | Out-Null
+node --version
 python -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 'Install Python 3.11 or later.')"
 if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 or later is required.' }
 
@@ -35,20 +35,20 @@ $scratch = Join-Path $project ('.tools-setup-' + [Guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $scratch | Out-Null
 try {
     $zip = Join-Path $scratch 'hugo.zip'
-    $gem = Join-Path $scratch 'asciidoctor-2.0.26.gem'
     $payload = Join-Path $scratch 'install'
     Save-Release 'https://github.com/gohugoio/hugo/releases/download/v0.155.3/hugo_0.155.3_windows-amd64.zip' $zip '0cb3b395a506d6f5d7f934c11cd292f42f39c7a0fd7568fd366f0eef74539b40'
-    Save-Release 'https://rubygems.org/downloads/asciidoctor-2.0.26.gem' $gem '16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b071c1'
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $payload)
-    $gemHome = Join-Path $payload 'gems'
-    gem install --local $gem --install-dir $gemHome --bindir (Join-Path $gemHome 'bin') --no-document
-    if ($LASTEXITCODE -ne 0) { throw 'Asciidoctor installation failed.' }
+    npm ci --prefix $PSScriptRoot
+    if ($LASTEXITCODE -ne 0) { throw 'Asciidoctor.js installation failed.' }
     @'
 @echo off
-set "GEM_HOME=%~dp0gems"
-ruby "%~dp0gems\gems\asciidoctor-2.0.26\bin\asciidoctor" %*
+node "%~dp0..\tools\asciidoctor-cli.mjs" %*
 '@ | Set-Content -LiteralPath (Join-Path $payload 'asciidoctor.bat') -Encoding Ascii
+    @'
+#!/bin/sh
+exec node "$(dirname "$0")/../tools/asciidoctor-cli.mjs" "$@"
+'@ | Set-Content -LiteralPath (Join-Path $payload 'asciidoctor') -Encoding Ascii
     [IO.Directory]::Move($payload, $tools)
     Write-Host 'Setup complete. Run python tools/site.py check.'
 } finally {
@@ -57,4 +57,3 @@ ruby "%~dp0gems\gems\asciidoctor-2.0.26\bin\asciidoctor" %*
         Remove-Item -LiteralPath $resolved -Recurse -Force
     }
 }
-

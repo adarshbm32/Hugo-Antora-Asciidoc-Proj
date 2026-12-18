@@ -1,0 +1,5 @@
+.Setup & config
+* xref:install.adoc[Install and run]
+* xref:files-and-folders.adoc[Directory & file structure]
+* xref:config.adoc[Site & component config]
+* xref:editors.adoc[IDE, editors & plugins]

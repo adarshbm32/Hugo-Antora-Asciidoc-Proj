@@ -1,0 +1,36 @@
+{{- $page := .page -}}
+{{- $html := .content -}}
+{{- range findRESubmatch `<a href="antora-xref:([^"]*)">(.*?)</a>` $html -}}
+  {{- $resolved := partial "resolve-doc-path.html" (dict "page" $page "reference" (index . 1)) -}}
+  {{- $label := index . 2 -}}
+  {{- if eq $label "__ANTORA_AUTO_TITLE__" -}}{{- $label = $resolved.title -}}{{- end -}}
+  {{- $titleAttr := "" -}}
+  {{- with $resolved.description -}}{{- $titleAttr = printf ` title="%s"` (. | htmlEscape) -}}{{- end -}}
+  {{- $replacement := printf `<a href="%s"%s>%s</a>` $resolved.href $titleAttr $label -}}
+  {{- $html = replace $html (index . 0) $replacement 1 -}}
+{{- end -}}
+{{- range findRESubmatch `<a href="antora-file:([^"]*)">(.*?)</a>` $html -}}
+  {{- $file := index . 1 -}}
+  {{- $file = replaceRE `^(\.\./attachments/|attachments/|files/)` "" $file -}}
+  {{- if not (findRE `^[a-z0-9_-]+(/[a-z0-9_-]+)*[.][a-z0-9]+$` $file) -}}
+    {{- errorf "%s: invalid attachment path %q" $page.Path $file -}}
+  {{- end -}}
+  {{- $asset := partial "antora-asset-url.html" (dict "page" $page "path" $file) -}}
+  {{- if not $asset.found -}}
+    {{- errorf "%s: attachment target files/%s does not exist" $page.Path $file -}}
+  {{- end -}}
+  {{- $replacement := printf `<a class="file-download" href="%s" download><span class="ui-icon icon-download" aria-hidden="true"></span><span>%s</span></a>` $asset.url (index . 2) -}}
+  {{- $html = replace $html (index . 0) $replacement 1 -}}
+{{- end -}}
+{{- range findRESubmatch `<img([^>]*?)src="([^"]+)"([^>]*)>` $html -}}
+  {{- $src := index . 2 -}}
+  {{- if and (not (hasPrefix $src "/")) (not (hasPrefix $src "http://")) (not (hasPrefix $src "https://")) (not (hasPrefix $src "data:")) -}}
+    {{- $src = replaceRE `^(\.\./images/|images/|\./)` "" $src -}}
+    {{- $asset := partial "antora-asset-url.html" (dict "page" $page "path" $src) -}}
+    {{- $lazy := "" -}}
+    {{- if not (in (index . 0) "loading=") -}}{{- $lazy = ` loading="lazy"` -}}{{- end -}}
+    {{- $replacement := printf `<img%ssrc="%s"%s%s>` (index . 1) $asset.url (index . 3) $lazy -}}
+    {{- $html = replace $html (index . 0) $replacement 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $html -}}

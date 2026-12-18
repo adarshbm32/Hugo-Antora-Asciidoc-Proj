@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ $metaDesc := .Description | default site.Params.tagline }}
+  {{ with $metaDesc }}<meta name="description" content="{{ . }}">{{ end }}
   <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
   <script>
     window.Prism = { manual: true };
@@ -28,7 +30,18 @@
   <script src="{{ "vendor/minisearch/index.js" | relURL }}" defer></script>
   <script src="{{ "navigation.js" | relURL }}" defer></script>
 </head>
-<body id="page-start" data-mermaid="{{ "vendor/mermaid/mermaid.min.js" | relURL }}">
+<body id="page-start"
+  data-mermaid="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"
+  data-viz="{{ "vendor/viz/viz-global.js" | relURL }}"
+  data-nomnoml="{{ "vendor/nomnoml/nomnoml.js" | relURL }}"
+  data-graphre="{{ "vendor/nomnoml/graphre.js" | relURL }}"
+  data-wavedrom="{{ "vendor/wavedrom/wavedrom.min.js" | relURL }}"
+  data-wavedrom-light="{{ "vendor/wavedrom/skin-default.js" | relURL }}"
+  data-wavedrom-dark="{{ "vendor/wavedrom/skin-dark.js" | relURL }}"
+  data-chartjs="{{ "vendor/chartjs/chart.umd.min.js" | relURL }}"
+  data-katex-css="{{ "vendor/katex/katex.min.css" | relURL }}"
+  data-katex-js="{{ "vendor/katex/katex.min.js" | relURL }}"
+  data-katex-auto="{{ "vendor/katex/auto-render.min.js" | relURL }}">
   <a class="skip" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="site-bar">
@@ -84,7 +97,7 @@
             </div>
             <p class="nav-filter-status" role="status" hidden></p>
           </div>
-          <div id="contents-tree">{{ partial "tree.html" (dict "pages" site.Home.Pages "current" .) }}</div>
+          <div id="contents-tree">{{ partial "tree.html" (dict "pages" site.Home.Pages "current" . "depth" 0) }}</div>
         </nav>
         {{ partial "nav-explore.html" . }}
       </div>

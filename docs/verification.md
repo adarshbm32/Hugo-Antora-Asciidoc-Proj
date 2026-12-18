@@ -2,7 +2,7 @@
 
 ## Interface and search checks
 
-The updated production site was verified in installed Chrome 159 (`159.0.8154.58`) at a temporary `/manual/` subdirectory address. The browser suite audited 29 routes (including the home page, component/version/module pages, nested module pages, the technical writing elements showcase, the served User Guide, and search) across five viewport widths (320, 390, 768, 1024, and 1440 CSS pixels).
+The updated production site was verified in installed Chrome 159 (`159.0.8154.58`) at a temporary `/manual/` subdirectory address. The browser suite audited 27 routes (including the home page, Setup & Authoring guide, component/version/module pages, nested module pages, and search) across five viewport widths (320, 390, 768, 1024, and 1440 CSS pixels).
 
 The browser suite verifies:
 
@@ -13,21 +13,21 @@ The browser suite verifies:
 - Quick search modal (`Ctrl+K`) and dedicated search page (`Alt+Shift+K` / `/search/`): live and submitted searches, component and version filtering, word-boundary-aware highlighted excerpts, primary and secondary heading links, ranking, MiniSearch spelling recovery, Unicode and accent-insensitive matching, browser history Back restoration, pagination (**Show more results**), and no-match, unavailable-index, and JavaScript-disabled states.
 - Light and dark color themes, including `axe-core` automated accessibility checks across all 16 audited routes, dark mode, and 320px/1440px responsive views.
 
-Six Python regression and integration tests passed. They cover subdirectory builds, content mounts, edit links, search-index fields and anchors, failure detection and preservation of prior output, `doclink` shorthand coordinates, `docimage` captions, `tabs`/`tab` shortcodes, cross-section previous/next links, `site.py new`, `new-component`, `new-version`, `doctor`, and clean extraction/build verification of both `dist/modular-asciidoc-docs.zip` and `dist/modular-asciidoc-starter.zip`.
+Seven automated Python & Node CLI integration tests passed. They cover subdirectory builds, content mounts, edit links, search-index fields and anchors, failure detection and preservation of prior output, `doclink` / `xref:` shorthand coordinates, native `[tabs]` / `[cards]` / `[mermaid]` / `badge:` / sliced `include::` tags / shared `asciidoc.attributes` / `start_page`, decoupled `npx hugo-antora-docs init` sites without local templates, scaffolding (`new`, `new-component`, `new-version`, `doctor`), and clean extraction/build verification of both `dist/modular-asciidoc-docs.zip` and `dist/modular-asciidoc-starter.zip`.
 
-## Verified results (December 8, 2026)
+## Verified results (December 14, 2026)
 
 | Check | Result |
 | --- | --- |
-| Build & link validation | `python tools/site.py check` built 31 pages and 63 static files with Hugo 0.155.3 and Asciidoctor 2.0.26, passing all local link, asset, duplicate ID, anchor, and `index.json` destination checks. |
-| Regression & integration tests | `python -m unittest discover -s tools -v` ran 6 tests and passed (`OK`). |
-| Chrome 159.0.8154.58 (`--channel chrome`) | Audited 29 routes at `/manual/` across 320, 390, 768, 1024, and 1440 CSS pixels with zero horizontal overflow, zero unexpected console/network/HTTP errors, and zero `axe-core` violations for the selected WCAG 2.0/2.1/2.2 rules in light and dark modes. Desktop (1440px light/dark), mobile (390px), and search screenshots were visually inspected. |
+| Build & link validation | `node bin/cli.mjs check` / `python tools/site.py check` built 29 pages and 63 static files with Hugo 0.155.3 and Asciidoctor.js 4.4.0 (`@asciidoctor/core` on Node.js), passing all local link, asset, duplicate ID, anchor, and `index.json` destination checks. |
+| Regression & integration tests | `python -m unittest discover -s tools -v` ran 7 tests and passed (`OK`), including decoupled `bin/cli.mjs init` + native AsciiDoc extensions. |
+| Chrome 159.0.8154.58 (`--channel chrome`) | Audited 27 routes at `/manual/` across 320, 390, 768, 1024, and 1440 CSS pixels with zero horizontal overflow, zero unexpected console/network/HTTP errors, and zero `axe-core` violations for the selected WCAG 2.0/2.1/2.2 rules in light and dark modes. Desktop (1440px light/dark), mobile (390px), and search screenshots were visually inspected. |
 | Local theme & starter packaging | Generated 1500×1000 `screenshot.png` and 900×600 `tn.png` media in `release/media/`, built `dist/modular-asciidoc-docs.zip` and `dist/modular-asciidoc-starter.zip`, extracted both archives to temporary directories, and verified clean Hugo builds and link checks for both. |
 
 ## Limitations and unverified areas
 
 - **Windows sandbox note:** Running `.tools/hugo.exe` inside a restricted Windows AppContainer sandbox fails with `WinError 623`; running Hugo outside that sandbox (`BypassSandbox: true` or a normal user terminal) works cleanly.
-- **Unverified in this session:** Playwright's bundled Firefox and WebKit engines were not installed in `ms-playwright`, so cross-browser verification in this session covered installed Chrome 158 only. Safari, physical mobile devices, screen-reader assistive technologies, large multi-thousand-page collections, and external production hosting remain unverified.
+- **Unverified in this session:** Playwright's bundled Firefox and WebKit engines were not installed in `ms-playwright`, so cross-browser verification in this session covered installed Chrome 159 only. Safari, physical mobile devices, screen-reader assistive technologies, large multi-thousand-page collections, and external production hosting remain unverified.
 - **Pending owner decisions:** Final external domain if moving off GitHub Pages.
 
 ## Run the checks

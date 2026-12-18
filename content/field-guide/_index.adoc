@@ -1,5 +1,0 @@
----
-title: Field Guide
-description: Plan a visit, choose a route, and record what you observe.
-weight: 10
----

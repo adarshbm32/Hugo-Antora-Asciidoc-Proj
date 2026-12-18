@@ -4,8 +4,11 @@
 {{- if ge (len .Params) 3 -}}{{- $caption = .Get 2 -}}{{- end -}}
 {{- if not (and (ge (len .Params) 2) (le (len .Params) 3) (findRE "^files/[a-z0-9_-]+(/[a-z0-9_-]+)*[.](avif|gif|jpeg|jpg|png|svg|webp)$" $path)) -}}
   {{- errorf "%s: docimage needs an image path under files/, alternative text (empty for decorative images), and optional caption" .Position -}}
-{{- else if $caption -}}
-  <figure class="doc-figure"><img src="{{ $path | relURL }}" alt="{{ $alt }}" loading="lazy"><figcaption>{{ $caption }}</figcaption></figure>
 {{- else -}}
-  <img src="{{ $path | relURL }}" alt="{{ $alt }}" loading="lazy">
+  {{- $asset := partial "antora-asset-url.html" (dict "page" .Page "path" $path) -}}
+  {{- if $caption -}}
+    <figure class="doc-figure"><img src="{{ $asset.url }}" alt="{{ $alt }}" loading="lazy"><figcaption>{{ $caption }}</figcaption></figure>
+  {{- else -}}
+    <img src="{{ $asset.url }}" alt="{{ $alt }}" loading="lazy">
+  {{- end -}}
 {{- end -}}

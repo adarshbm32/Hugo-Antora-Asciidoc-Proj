@@ -1,0 +1,6 @@
+.Writing docs
+* xref:pages-and-links.adoc[Pages, links & assets]
+* xref:blocks-and-macros.adoc[Authoring syntax & blocks]
+* xref:reuse-and-profiling.adoc[Content reuse, keys & profiling]
+* xref:versions-and-publish.adoc[Versions & publishing]
+* xref:cli-and-search.adoc[CLI commands & search]

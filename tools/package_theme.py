@@ -4,12 +4,37 @@ import argparse
 from pathlib import Path
 import shutil
 import struct
+import subprocess
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 THEME = "modular-asciidoc-docs"
 STARTER = "modular-asciidoc-starter"
+
+BASE_HUGO_TOML = """baseURL = 'https://example.org/'
+languageCode = 'en'
+title = 'Documentation'
+disableKinds = ['taxonomy', 'term', 'RSS']
+
+[outputs]
+home = ['html', 'json']
+
+[security.exec]
+allow = ['^asciidoctor$']
+
+[markup.asciidocExt]
+safeMode = 'server'
+
+[markup.asciidocExt.attributes]
+toc = ''
+toclevels = '3'
+'idprefix' = ''
+'idseparator' = '-'
+experimental = ''
+sectanchors = ''
+'figure-caption!' = ''
+"""
 
 
 def copy_tree(source, target):
@@ -43,14 +68,27 @@ def make_packages(root, media):
                 raise ValueError(f"{name} must be a {dimensions[0]}×{dimensions[1]} PNG.")
             (theme / "images" / name).write_bytes(image)
 
-    config = ROOT.joinpath("hugo.toml").read_text(encoding="utf-8")
-    site_config = f"theme = '{THEME}'\n" + config
+    site_config = f"theme = '{THEME}'\n" + BASE_HUGO_TOML
     write_config(theme / "hugo-modular-asciidoc.example.toml", site_config)
     example = theme / "exampleSite"
-    for name in ("content", "snippets", "examples"):
-        copy_tree(ROOT / name, example / name)
-    (example / "content/search.adoc").unlink()
-    copy_tree(ROOT / "static/files", example / "static/files")
+    example.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix=".pkg-stage-", dir=ROOT) as stage_tmp:
+        subprocess.run(
+            ["node", str(ROOT / "tools" / "antora-prepare.mjs"),
+             "--source", str(ROOT), "--stage", stage_tmp, "--base-url", "https://example.com/"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        )
+        stage_path = Path(stage_tmp)
+        for name in ("content", "data", "partials", "examples"):
+            if (stage_path / name).is_dir():
+                copy_tree(stage_path / name, example / name)
+        (example / "content/search.adoc").unlink(missing_ok=True)
+        for src in (ROOT / "static/files", stage_path / "static/files"):
+            if src.is_dir():
+                copy_tree(src, example / "static/files")
+    for name in ("snippets", "examples"):
+        if (ROOT / name).is_dir():
+            copy_tree(ROOT / name, example / name)
     (example / "docs").mkdir()
     shutil.copyfile(ROOT / "docs/authoring.md", example / "docs/authoring.md")
     write_config(example / "config.toml",
@@ -60,10 +98,16 @@ def make_packages(root, media):
     shutil.copytree(theme, starter / "themes" / THEME,
                     ignore=shutil.ignore_patterns("exampleSite", "images"))
     for name in ("content", "snippets", "examples", "docs"):
-        copy_tree(ROOT / name, starter / name)
-    (starter / "content/search.adoc").unlink()
+        if (ROOT / name).is_dir():
+            copy_tree(ROOT / name, starter / name)
+    (starter / "content/search.adoc").unlink(missing_ok=True)
     copy_tree(ROOT / "static/files", starter / "static/files")
-    write_config(starter / "hugo.toml", site_config)
+    if (ROOT / "site.yml").is_file():
+        shutil.copyfile(ROOT / "site.yml", starter / "site.yml")
+    if (ROOT / "package.json").is_file():
+        shutil.copyfile(ROOT / "package.json", starter / "package.json")
+    if (ROOT / "bin").is_dir():
+        copy_tree(ROOT / "bin", starter / "bin")
     shutil.copyfile(ROOT / ".gitignore", starter / ".gitignore")
     shutil.copyfile(ROOT / "release/starter-readme.md", starter / "README.md")
     shutil.copyfile(ROOT / "README.md", starter / "MANUAL.md")
@@ -72,7 +116,7 @@ def make_packages(root, media):
         shutil.copyfile(license_file, starter / "LICENSE")
     (starter / "tools").mkdir()
     for name in ("site.py", "setup.ps1", "launcher.py", "test_site.py", "verify_browser.py",
-                 "browser-test.cjs", "package.json", "package-lock.json"):
+                 "antora-prepare.mjs", "asciidoctor-cli.mjs", "browser-test.cjs", "package.json", "package-lock.json"):
         shutil.copyfile(ROOT / "tools" / name, starter / "tools" / name)
     return theme, starter
 
@@ -102,4 +146,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

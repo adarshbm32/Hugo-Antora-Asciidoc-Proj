@@ -1,0 +1,31 @@
+site:
+  title: Documentation
+  url: https://example.org/
+  tagline: Modular AsciiDoc documentation with versioned components, outlines, and offline search.
+  feedback: true
+
+keys:
+  product-cli: docs-cli
+  guide-install: v1@guide:setup:install.adoc
+  dita-reuse: v1@guide:authoring:reuse-and-profiling.adoc
+
+glossary:
+  keyref:
+    term: keyref
+    definition: Indirect key reference defined in site.yml or component.yml so links and product strings never hardcode fragile paths.
+  conref:
+    term: conref
+    definition: Content reference that transcludes a tagged slice, section, or reusable block from another file at build time.
+  reltable:
+    term: reltable
+    definition: Relationship table in component.yml that generates typed Related concepts, tasks, reference, and troubleshooting links automatically.
+  ditaval:
+    term: ditaval
+    definition: Conditional profiling policy (YAML or OASIS XML) that excludes, includes, or flags audience and platform content.
+  shortdesc:
+    term: shortdesc
+    definition: Brief topic abstract surfaced in search snippets, relationship cards, and cross-reference hover tooltips.
+
+content:
+  sources:
+    - path: content

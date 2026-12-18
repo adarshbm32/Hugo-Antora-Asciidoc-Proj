@@ -12,7 +12,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 import webbrowser
 
-from tools.site import ROOT, new_component, new_page, new_version
+from tools.site import ROOT, new_component, new_page, new_version, prepare, tool_env
 
 
 def preview():
@@ -20,20 +20,24 @@ def preview():
         address.bind(("127.0.0.1", 0))
         port = address.getsockname()[1]
 
-    environment = os.environ.copy()
-    bundled_tools = ROOT / ".tools"
-    if (bundled_tools / "hugo.exe").is_file():
-        environment["PATH"] = str(bundled_tools) + os.pathsep + environment["PATH"]
+    environment = tool_env(ROOT)
     hugo = shutil.which("hugo", path=environment["PATH"])
-    if hugo is None:
-        raise ValueError("Install Hugo using the setup steps in README.md.")
+    node = shutil.which("node", path=environment["PATH"])
+    if hugo is None or node is None:
+        raise ValueError("Install Hugo and Node.js using the setup steps in README.md.")
 
+    stage = ROOT / ".hugo"
+    cfg = prepare(ROOT, stage)
     url = f"http://127.0.0.1:{port}/"
     log = Path(tempfile.gettempdir()) / f"modular-docs-preview-{port}.log"
+    watcher = subprocess.Popen(
+        [node, str(ROOT / "tools" / "antora-prepare.mjs"), "--source", str(ROOT), "--stage", str(stage), "--watch"],
+        cwd=ROOT, env=environment,
+    )
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(
-            [hugo, "server", "--bind", "127.0.0.1", "--port", str(port),
-             "--renderToMemory", "--disableFastRender"],
+            [hugo, "server", "--config", str(cfg), "--bind", "127.0.0.1", "--port", str(port),
+             "--renderToMemory", "--disableFastRender", "--noHTTPCache"],
             cwd=ROOT, env=environment, stdout=output, stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
         )
@@ -58,6 +62,8 @@ def preview():
             if process.poll() is None:
                 process.terminate()
                 process.wait(timeout=5)
+            if watcher.poll() is None:
+                watcher.terminate()
 
 
 def edit(path):
@@ -79,7 +85,7 @@ def create_component():
     if not slug or not title:
         return
     comp = new_component(slug, title)
-    edit((comp / "v1" / "overview" / "getting-started.adoc").relative_to(ROOT))
+    edit((comp / "v1" / "modules" / "overview" / "pages" / "getting-started.adoc").relative_to(ROOT))
 
 
 def create_version():
@@ -117,7 +123,7 @@ def main():
         "4": create_version,
         "5": check_site,
         "6": publish,
-        "7": lambda: edit("hugo.toml"),
+        "7": lambda: edit("site.yml" if (ROOT / "site.yml").is_file() else "hugo.toml"),
     }
     while True:
         print(

@@ -1,0 +1,7 @@
+{{- $src := .Destination -}}
+{{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "data:") (hasPrefix $src "/") -}}
+  <img src="{{ $src }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+{{- else -}}
+  {{- $asset := partial "antora-asset-url.html" (dict "page" .Page "path" $src) -}}
+  <img src="{{ $asset.url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+{{- end -}}

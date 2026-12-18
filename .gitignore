@@ -3,10 +3,17 @@
 /_site/
 /resources/_gen/
 /.hugo_build.lock
+/.hugo/
+/.hugo-*/
 /.tools/
 /.tools-setup-*/
 /.publish.lock
 /.publish-*/
 __pycache__/
 /tools/node_modules/
+/.idea/*
+!/.idea/runConfigurations/
+/node_modules/
+/.idea/*
+!/.idea/runConfigurations/
 

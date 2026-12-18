@@ -1,5 +1,0 @@
----
-title: Authoring guide
-weight: 20
----
-Use AsciiDoc elements, callouts, diagrams, tabs, and cross-references across your documentation.

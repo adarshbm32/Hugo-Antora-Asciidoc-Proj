@@ -1,0 +1,97 @@
+= IDE, editors & plugins
+:page-topic-type: reference
+:page-description: Author with IntelliJ IDEA (AsciiDoc plugin + .asciidoctorconfig) or AsciidocFX alongside integrated diagram, math, emoji, and tab plugins.
+
+Authors can write in IntelliJ IDEA, AsciidocFX, or any plain text editor and get consistent live previews matching the published website. :rocket:
+
+.How editor previews and site builds share one source folder
+[nomnoml]
+....
+#direction: right
+[.asciidoctorconfig] -> [IntelliJ IDEA|AsciiDoc Plugin;JCEF Preview;Diagram Completion]
+[../images & ../partials] -> [AsciidocFX|JavaFX Preview;Book PDF/EPUB;Diagram Render]
+[component.yml & nav.adoc] -> [docs-cli Build|Asciidoctor.js + Hugo;Offline Vendor Bundles;Link Validation]
+....
+
+== IntelliJ IDEA + AsciiDoc plugin
+
+The repository includes `.asciidoctorconfig` files at the workspace root and inside each module folder, plus preconfigured `.idea/runConfigurations/` launchers and `.editorconfig`.
+
+[.steps]
+. Install the official AsciiDoc plugin in IntelliJ IDEA
++
+Open menu:Settings[Plugins > Marketplace], install **AsciiDoc** (`org.asciidoctor.intellij.asciidoc`), and restart the IDE if prompted.
+. Open the repository folder directly
++
+The root and module `.asciidoctorconfig` files automatically set `:imagesdir:`, `:partialsdir:`, `:examplesdir:`, `:experimental:`, `:icons: font`, and `:stem: latexmath` so `image::`, `include::`, UI macros (`kbd:`, `btn:`, `menu:`), and diagrams render live in IntelliJ's preview pane.
+. Run build or preview from the top toolbar
++
+Choose **Docs Preview**, **Docs Check**, **Docs Build**, or **Docs Doctor** from the Run Configuration dropdown (loaded from `.idea/runConfigurations/`).
+
+TIP: Prefer `include::{partialsdir}/file.adoc[]` (or `include::../partials/file.adoc[]` / `include::partial$file.adoc[]`) so includes resolve cleanly inside IntelliJ IDEA as well as during CLI builds.
+
+== AsciidocFX integration
+
+AsciidocFX provides a lightweight standalone JavaFX writer with live book/article preview and PDF/EPUB/HTML export.
+
+[.steps]
+. Open your component or module folder in AsciidocFX
++
+Point AsciidocFX's file tree to `content/<component>/<version>/modules/<module>/pages/` so relative assets sit one level up.
+. Use portable asset paths when desired
++
+Relative paths like `include::../partials/tip.adoc[]` and `:imagesdir: ../images` work identically in AsciidocFX's preview, IntelliJ IDEA, and the built Hugo site.
+. Keep one format for diagrams & math
++
+Use standard `[mermaid]`, `[graphviz]` / `[dot]`, and `[stem]` blocks so AsciidocFX renders visuals while editing and the browser engine renders matching dark/light SVGs on the site.
+
+== Integrated plugins & extensions
+
+[cols="2,2,3",options="header"]
+|===
+| Plugin / Library | Syntax | What it adds
+
+| **Mermaid (`mermaid`)**
+| `[mermaid]` / `` ```mermaid ``
+| Flowcharts, sequence, state, class, ER, Gantt, mindmaps, git graphs
+
+| **Graphviz WASM (`@viz-js/viz`)**
+| `[graphviz]` / `[dot]`
+| `dot`, `neato`, `fdp`, `circo`, `twopi` layouts rendered offline
+
+| **Nomnoml (`nomnoml`)**
+| `[nomnoml]`
+| Lightweight UML, class, and component box diagrams
+
+| **WaveDrom (`wavedrom`)**
+| `[wavedrom]`
+| Digital clock, bus, and protocol timing waveforms from JSON
+
+| **Chart.js (`chart.js`)**
+| `[chart]`
+| Responsive bar, line, pie, and radar charts from YAML or JSON
+
+| **KaTeX (`katex`)**
+| `[stem]` / `stem:[...]`
+| Fast mathematical formulas and scientific notation
+
+| **Emoji (`node-emoji`)**
+| `:rocket:` / `emoji:tada[]`
+| Offline Unicode emojis in prose without external CDN requests
+
+| **Tabs (`@asciidoctor/tabs` style)**
+| `[tabs,group="..."]`
+| Synced content switchers across pages (`group` or `sync-id`)
+
+| **Code line highlight**
+| `[source,yaml,highlight="2..4"]`
+| Highlights specific config or code lines with Wrap & Copy buttons
+
+| **Glossary tooltips**
+| `abbr:CLI[Command Line]`
+| Native `<abbr>` definitions in inline documentation prose
+|===
+
+Every diagram and chart runs from local `static/vendor/` assets—only loaded on pages that include them—with automatic light/dark theming and **Enlarge**, **Collapse**, and **Copy source** controls.
+
+Next: xref:config.adoc[Site & component config].

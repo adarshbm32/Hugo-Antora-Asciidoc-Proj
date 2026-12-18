@@ -21,18 +21,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          hugo-version: "0.155.3"
+          node-version: "22"
+          cache: "npm"
 
-      - name: Setup Ruby and Asciidoctor
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-
-      - name: Install Asciidoctor
-        run: gem install asciidoctor -v 2.0.26 --no-document
+      - name: Install dependencies and Hugo
+        run: |
+          npm ci
+          node bin/cli.mjs setup
 
       - name: Setup Pages
         id: pages
@@ -40,18 +38,8 @@ jobs:
 
       - name: Validate and build site
         run: |
-          python3 tools/site.py check --base-url "${{ steps.pages.outputs.base_url }}/"
-          hugo build --panicOnWarning --minify --baseURL "${{ steps.pages.outputs.base_url }}/" --destination _site
-          python3 -c '
-          from pathlib import Path
-          import sys
-          from tools.site import check
-          errors = check(Path("_site"), "${{ steps.pages.outputs.base_url }}/")
-          if errors:
-              print("\n".join(errors), file=sys.stderr)
-              sys.exit(1)
-          print("GitHub Pages artifact verified.")
-          '
+          node bin/cli.mjs check --base-url "${{ steps.pages.outputs.base_url }}/"
+          node bin/cli.mjs build --base-url "${{ steps.pages.outputs.base_url }}/" --destination _site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

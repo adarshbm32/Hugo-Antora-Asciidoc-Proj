@@ -1,0 +1,2 @@
+.Get started
+* xref:first-page.adoc[Plan a field visit]

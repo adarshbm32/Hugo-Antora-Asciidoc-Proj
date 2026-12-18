@@ -1,5 +1,0 @@
----
-title: Authoring
-weight: 20
----
-Write AsciiDoc pages, add images and downloads, cross-reference other docs, and organise versions.

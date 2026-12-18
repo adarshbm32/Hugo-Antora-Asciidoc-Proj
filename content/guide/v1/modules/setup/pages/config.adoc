@@ -1,0 +1,96 @@
+= Site & component config
+:page-topic-type: concept
+:page-description: Complete configuration guide for site.yml, component.yml, nav.adoc, shared attributes, and external content mounts.
+
+Site-wide options live in `site.yml`. Component metadata, version labels, attributes, and navigation live inside `component.yml` and `nav.adoc`.
+
+.Configuration inheritance across site, components, and modules
+[nomnoml]
+....
+#direction: right
+[site.yml|site title & URL;footer & edit link;global attributes;content sources] -> [component.yml|component name;version & status;start_page;nav list]
+[component.yml] -> [nav.adoc|module title;nested links;auto-discovery fallback]
+[component.yml] -> [modules/*/pages|inherited attributes;built-in page tokens]
+....
+
+== Site config (`site.yml`)
+
+[source,yaml]
+----
+site:
+  title: Documentation <1>
+  url: https://docs.example.com/manual/ <2>
+  tagline: Short line under the footer brand. <3>
+  copyright: "© 2026 Docs Team" <4>
+  edit_url: https://github.com/org/repo/edit/main/content <5>
+  feedback: true <6>
+
+asciidoc:
+  attributes:
+    product-name: Docs Kit <7>
+
+content:
+  sources:
+    - path: content <8>
+    - path: ../shared-docs
+      mount: content/field-guide/v2/imported <9>
+----
+<1> Header brand title, `<title>` suffix, and footer heading.
+<2> Published site base URL; always keep the trailing `/` and any deployment subpath.
+<3> Optional footer summary text and default `<meta name="description">`.
+<4> Optional bottom-bar copyright notice.
+<5> Optional repository URL for **Edit** / **Edit this page** links on every article.
+<6> Shows (`true`) or hides (`false`) the **Was this page helpful?** bar.
+<7> Global AsciiDoc attributes inherited by every page across all components (`{product-name}`).
+<8> Primary content root containing `component.yml` bundles.
+<9> Optional external checkouts mounted cleanly at build time.
+
+== Component & version config (`component.yml`)
+
+Place `component.yml` in `content/<component>/<version>/component.yml` (or directly in `content/<component>/component.yml` for a single-version component):
+
+[source,yaml]
+----
+name: field-guide
+title: Field Guide
+description: Plan a visit, choose a route, and record what you observe.
+version: "2" <1>
+display_version: Version 2 <2>
+start_page: start:first-page.adoc <3>
+component_weight: 10 <4>
+prerelease: false <5>
+version_status: Latest <6>
+release_notice: "Viewing archived release." <7>
+asciidoc:
+  attributes:
+    cli-name: fieldkit
+nav:
+  - modules/start/nav.adoc <8>
+----
+<1> Numeric/semver string; higher versions sort above older versions automatically.
+<2> Label shown in version pills, breadcrumbs, context bar, and header dropdowns.
+<3> Adds a **Start with...** button on the version overview page (`/field-guide/v2/`).
+<4> Sidebar order among top-level components (lower sorts higher).
+<5> Marks the version as pre-release (`prerelease: true`).
+<6> Optional short status badge beside the version pill.
+<7> Optional banner printed across the top of every page in that version.
+<8> Ordered list of `nav.adoc` files. If omitted, any `modules/*/nav.adoc` files are discovered automatically.
+
+== Navigation (`modules/<module>/nav.adoc`)
+
+[source,asciidoc]
+----
+.Get started <1>
+* xref:first-page.adoc[Plan a field visit] <2>
+* xref:visit-checklist.adoc[] <3>
+* xref:observations/index.adoc[Observations] <4>
+** xref:observations/weather.adoc[Record weather conditions]
+* https://asciidoctor.org[Asciidoctor docs] <5>
+----
+<1> Block title starts a collapsible module/section group in the left sidebar.
+<2> Explicit link label overriding page title.
+<3> Empty brackets `[]` pull the target page title automatically.
+<4> Parent link with `**` child items creates an expandable sub-branch with an `Overview` link when headings exist.
+<5> External URLs open cleanly in the sidebar too.
+
+Modules without a `nav.adoc` automatically list all `.adoc` and `.md` pages alphabetically so new pages appear right away even before you create a nav file. Next: xref:editors.adoc[IDE, editors & plugins].

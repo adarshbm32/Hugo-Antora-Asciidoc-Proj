@@ -1,0 +1,26 @@
+= Plan a field visit
+:page-description: Check the weather, choose a route, and bring a way to record your observations.
+
+[[prepare]]
+== Prepare
+
+include::partial$visit.adoc[]
+
+TIP: Save a copy of your route before you leave if you expect to lose service.
+
+image::route-map.png[Route from the gate through the trail junction to the river overlook]
+
+=== Pack your supplies
+
+Bring the equipment listed in the xref:v1@equipment:reference:checklist.adoc#essentials[equipment checklist].
+
+== Record your observations
+
+Write down the location, date, and weather.
+
+xref:attachment$visit-notes.txt[Download the visit notes template].
+
+.Example field notes
+----
+include::example$visit-notes.txt[]
+----

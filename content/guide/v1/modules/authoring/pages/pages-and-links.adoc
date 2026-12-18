@@ -1,0 +1,72 @@
+= Pages, links & assets
+:page-topic-type: concept
+:page-description: Write AsciiDoc or Markdown pages, use component page attributes, cross-link versions, and attach sliced snippets or images.
+
+== Authoring `.adoc` and `.md` pages
+
+Pages live inside `modules/<module>/pages/` (for example `content/field-guide/v2/modules/start/pages/choose-a-route.adoc`). Use lowercase filenames with hyphens.
+
+[tabs,group="formats"]
+====
+AsciiDoc (`.adoc`)::
++
+[source,asciidoc]
+----
+= Choose a route <1>
+:page-description: Summary shown under the title and in search results.
+:navtitle: Route selection <2>
+:page-aliases: /old/route-url/ <3>
+:page-draft: true <4>
+
+[[before-you-start]] <5>
+== Before you start
+----
+<1> Document title becomes the page `H1`. Start body sections with `==` and subsections with `===`.
+<2> Optional shorter title for navigation menus.
+<3> Optional comma-separated redirect URLs when moving an older page.
+<4> Hides the page from `check` / `build` while keeping it visible with a **Draft** badge during `preview`.
+<5> Explicit anchor IDs keep incoming `#anchor` links working even if you reword a heading later.
+
+Markdown (`.md`)::
++
+[source,markdown]
+----
+# Release Notes
+
+Added [Plan a field visit](v2@field-guide:start:first-page.adoc).
+
+![Route map](route-map.png)
+----
+====
+
+== Built-in component & page attributes
+
+Substitute component, version, module, or custom attributes from `site.yml` / `component.yml` anywhere in AsciiDoc text:
+
+[horizontal]
+`{page-component-name}`:: Current component slug (`{page-component-name}`).
+`{page-component-title}`:: Current component title (`{page-component-title}`).
+`{page-component-display-version}`:: Current version display label (`{page-component-display-version}`).
+`{page-module}`:: Current module name (`{page-module}`).
+`{page-relative-src-path}`:: Source file path inside the workspace.
+
+== Cross-references (`xref:`)
+
+All four coordinate levels work and are validated on every build:
+
+* **Full coordinate:** `` `+xref:v1@equipment:reference:checklist.adoc#essentials[equipment checklist]+` `` → xref:v1@equipment:reference:checklist.adoc#essentials[equipment checklist]
+* **Same-component version:** `` `+xref:v1@start:first-page.adoc[Older guide]+` ``
+* **Same-version module:** `` `+xref:setup:install.adoc[Install and run]+` `` → xref:setup:install.adoc[Install and run]
+* **Same module / auto title:** `` `+xref:versions-and-publish.adoc[]+` `` → xref:versions-and-publish.adoc[]
+* **Markdown compatibility:** `[Label](v1@equipment:reference:checklist.adoc#essentials)`
+
+== Images, attachments & sliced includes
+
+Put module assets right inside `modules/<module>/` (`images/`, `attachments/`, `partials/`, `examples/`) or share globally under `static/files/`, `snippets/`, and `examples/`:
+
+* **Images:** `` `+image::route-map.png[Alt text,title="Optional caption"]+` `` — images with non-empty alt text automatically get **Enlarge image** (zoomable `+` / `-` / `0`) and **Collapse image** buttons.
+* **Downloads:** `` `+xref:attachment$visit-notes.txt[Download visit notes]+` `` → xref:attachment$visit-notes.txt[Download visit notes]
+* **Partials & code samples:** `` `+include::partial$visit.adoc[]+` `` and `` `+include::example$visit-notes.txt[]+` `` (cross-module `` `+include::start:partial$visit.adoc[]+` `` also works).
+* **Slice by tag or lines:** `` `+include::partial$guide.adoc[tag=intro]+` `` (wrap tagged sections with `// tag::intro[]` and `// end::intro[]`) or `` `+include::example$notes.txt[lines=1..4]+` ``.
+
+Next: xref:blocks-and-macros.adoc[Authoring syntax & blocks].

@@ -1,0 +1,56 @@
+{
+  "name": "hugo-antora-docs",
+  "version": "2.0.0",
+  "description": "Antora-style AsciiDoc documentation engine powered by Hugo and Asciidoctor.js with zero Ruby or Python required.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adarshbm32/Hugo-Antora-Asciidoc-Proj.git"
+  },
+  "homepage": "https://github.com/adarshbm32/Hugo-Antora-Asciidoc-Proj#readme",
+  "bugs": {
+    "url": "https://github.com/adarshbm32/Hugo-Antora-Asciidoc-Proj/issues"
+  },
+  "keywords": [
+    "antora",
+    "asciidoc",
+    "asciidoctor",
+    "hugo",
+    "documentation",
+    "static-site"
+  ],
+  "bin": {
+    "docs-cli": "./bin/cli.mjs",
+    "hugo-docs": "./bin/cli.mjs",
+    "hugo-antora-docs": "./bin/cli.mjs",
+    "antora-hugo": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "tools/antora-prepare.mjs",
+    "tools/asciidoctor-cli.mjs",
+    "layouts/",
+    "archetypes/",
+    "static/",
+    "content/search.adoc",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@asciidoctor/core": "^4.4.0",
+    "js-yaml": "^5.6.0",
+    "node-emoji": "^2.2.0",
+    "smol-toml": "^1.9.1"
+  },
+  "scripts": {
+    "setup": "node bin/cli.mjs setup",
+    "doctor": "node bin/cli.mjs doctor",
+    "preview": "node bin/cli.mjs preview",
+    "check": "node bin/cli.mjs check",
+    "build": "node bin/cli.mjs build"
+  }
+}

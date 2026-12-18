@@ -1,5 +1,0 @@
----
-title: Publishing
-weight: 30
----
-Validate every link, asset, and heading anchor, then publish locally or deploy automatically to GitHub Pages.

@@ -3,7 +3,7 @@
 
   /* ---- Theme management (Light / Dark / Auto) ---- */
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
-  let renderMermaidDiagrams = () => {};
+  let renderPageDiagrams = () => {};
 
   function applyTheme(mode) {
     const resolved = mode === "auto" ? (systemDark.matches ? "dark" : "light") : mode;
@@ -19,7 +19,7 @@
       cycle.setAttribute("title", labels[mode] || "Switch color theme");
       cycle.dataset.mode = mode;
     }
-    renderMermaidDiagrams(resolved);
+    renderPageDiagrams(resolved);
   }
   const initialMode = root.dataset.themeMode || "auto";
   const cycleBtn = document.querySelector("[data-theme-cycle]");
@@ -286,49 +286,324 @@
     });
   }
 
-  /* ---- Mermaid Diagrams (Lazy-loaded only when present) ---- */
-  for (const code of document.querySelectorAll('.article-body pre code[data-lang="mermaid"], .article-body pre code.language-mermaid')) {
+  /* ---- Unified Diagram & Math Plugins (Lazy-loaded per page, Theme-aware, Zoom/Collapse/Copy) ---- */
+  const assetCache = new Map();
+  function loadScript(src) {
+    if (!src) return Promise.reject(new Error("Missing script URL"));
+    if (assetCache.has(src)) return assetCache.get(src);
+    const p = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    assetCache.set(src, p);
+    return p;
+  }
+  function loadStyle(href) {
+    if (!href) return Promise.resolve();
+    if (assetCache.has(href)) return assetCache.get(href);
+    const p = new Promise((resolve) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.onload = resolve;
+      link.onerror = resolve;
+      document.head.append(link);
+    });
+    assetCache.set(href, p);
+    return p;
+  }
+
+  for (const code of document.querySelectorAll(
+    '.article-body pre code[data-lang="mermaid"], .article-body pre code.language-mermaid, ' +
+    '.article-body pre code[data-lang="graphviz"], .article-body pre code.language-graphviz, ' +
+    '.article-body pre code[data-lang="dot"], .article-body pre code.language-dot, ' +
+    '.article-body pre code[data-lang="nomnoml"], .article-body pre code.language-nomnoml, ' +
+    '.article-body pre code[data-lang="wavedrom"], .article-body pre code.language-wavedrom, ' +
+    '.article-body pre code[data-lang="chart"], .article-body pre code.language-chart'
+  )) {
+    const rawLang = (code.dataset.lang || (code.className.match(/language-([a-z0-9_-]+)/i)?.[1]) || "").toLowerCase();
+    const kind = rawLang === "dot" ? "graphviz" : rawLang;
     const pre = code.closest("pre");
     const container = pre?.closest(".listingblock") || pre;
-    if (!container) continue;
-    const wrap = document.createElement("div");
-    wrap.className = "mermaid-wrap";
-    const diagram = document.createElement("div");
-    diagram.className = "mermaid";
-    diagram.textContent = code.textContent.trim();
-    wrap.append(diagram);
-    container.replaceWith(wrap);
-  }
-  const mermaidNodes = [...document.querySelectorAll(".article-body .mermaid")];
-  if (mermaidNodes.length && document.body.dataset.mermaid) {
-    for (const node of mermaidNodes) {
-      node.dataset.mermaidSrc = node.textContent.trim();
+    if (!container || container.closest(".diagram-block")) continue;
+    const figure = document.createElement("figure");
+    figure.className = `diagram-block ${kind}-wrap`;
+    figure.dataset.diagram = kind;
+    if (kind === "mermaid") {
+      const m = document.createElement("div");
+      m.className = "mermaid";
+      m.textContent = code.textContent.trim();
+      figure.append(m);
+    } else {
+      const stage = document.createElement("div");
+      stage.className = `diagram-stage ${kind}-diagram`;
+      const srcPre = document.createElement("pre");
+      srcPre.className = "diagram-src";
+      srcPre.textContent = code.textContent.trim();
+      stage.append(srcPre);
+      figure.append(stage);
     }
-    let mermaidLoaded;
-    renderMermaidDiagrams = async (theme) => {
-      if (!mermaidLoaded) {
-        mermaidLoaded = new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = document.body.dataset.mermaid;
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.append(script);
-        });
-      }
-      try {
-        await mermaidLoaded;
-        if (typeof mermaid === "undefined") return;
-        mermaid.initialize({ startOnLoad: false, theme: theme === "dark" ? "dark" : "default" });
-        for (const node of mermaidNodes) {
-          node.removeAttribute("data-processed");
-          node.textContent = node.dataset.mermaidSrc || "";
+    container.replaceWith(figure);
+  }
+
+  const diagramBlocks = [...document.querySelectorAll(".article-body .diagram-block")];
+  for (const fig of diagramBlocks) {
+    const kind = fig.dataset.diagram || "diagram";
+    const engine = fig.dataset.diagramEngine || "";
+    const srcEl = fig.querySelector(".mermaid, .diagram-src");
+    const rawSrc = (srcEl?.textContent || "").trim();
+    fig.dataset.diagramSrc = rawSrc;
+    const captionEl = fig.querySelector("figcaption");
+    const labelText = captionEl?.textContent.trim() || `${kind} diagram`;
+
+    const bar = document.createElement("div");
+    bar.className = "diagram-tools";
+    const badge = document.createElement("span");
+    badge.className = "diagram-lang";
+    badge.textContent = engine ? `${kind} · ${engine}` : kind;
+
+    const actions = document.createElement("div");
+    actions.className = "diagram-actions";
+    const status = document.createElement("span");
+    status.className = "diagram-status";
+    status.setAttribute("role", "status");
+
+    const enlargeBtn = document.createElement("button");
+    enlargeBtn.type = "button";
+    enlargeBtn.className = "diagram-enlarge-btn";
+    enlargeBtn.textContent = "Enlarge";
+    enlargeBtn.setAttribute("aria-label", `Enlarge ${labelText}`);
+
+    const collapseBtn = document.createElement("button");
+    collapseBtn.type = "button";
+    collapseBtn.className = "diagram-collapse-btn";
+    collapseBtn.setAttribute("aria-expanded", "true");
+    collapseBtn.textContent = "Collapse";
+    collapseBtn.setAttribute("aria-label", `Collapse ${labelText}`);
+
+    actions.append(status, enlargeBtn, collapseBtn);
+    if (navigator.clipboard) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "diagram-copy-btn";
+      copyBtn.textContent = "Copy source";
+      copyBtn.setAttribute("aria-label", `Copy ${labelText} source`);
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(rawSrc);
+          status.textContent = "Copied";
+        } catch {
+          status.textContent = "Copy failed";
         }
-        await mermaid.run({ nodes: mermaidNodes });
+      });
+      actions.append(copyBtn);
+    }
+    bar.append(badge, actions);
+
+    const collapsedNote = document.createElement("p");
+    collapsedNote.className = "diagram-collapsed-note";
+    collapsedNote.hidden = true;
+    collapsedNote.textContent = `Diagram collapsed: ${labelText}`;
+
+    const stageEl = fig.querySelector(".mermaid, .diagram-stage");
+    fig.prepend(bar);
+    fig.insertBefore(collapsedNote, captionEl || null);
+
+    collapseBtn.addEventListener("click", () => {
+      const collapsed = !collapsedNote.hidden;
+      const next = !collapsed;
+      if (stageEl) stageEl.hidden = next;
+      collapsedNote.hidden = !next;
+      fig.classList.toggle("is-collapsed", next);
+      collapseBtn.setAttribute("aria-expanded", String(!next));
+      collapseBtn.textContent = next ? "Expand" : "Collapse";
+      collapseBtn.setAttribute("aria-label", `${next ? "Expand" : "Collapse"} ${labelText}`);
+      enlargeBtn.hidden = next;
+    });
+  }
+
+  let vizInstancePromise;
+  let chartInstances = new WeakMap();
+  renderPageDiagrams = async (theme) => {
+    const isDark = theme === "dark";
+    const byKind = (k) => diagramBlocks.filter((b) => b.dataset.diagram === k);
+
+    const mermaidBlocks = byKind("mermaid");
+    if (mermaidBlocks.length && document.body.dataset.mermaid) {
+      try {
+        await loadScript(document.body.dataset.mermaid);
+        if (typeof mermaid !== "undefined") {
+          mermaid.initialize({ startOnLoad: false, theme: isDark ? "dark" : "default" });
+          const nodes = [];
+          for (const b of mermaidBlocks) {
+            const node = b.querySelector(".mermaid");
+            if (!node) continue;
+            node.removeAttribute("data-processed");
+            node.textContent = b.dataset.diagramSrc || "";
+            nodes.push(node);
+          }
+          await mermaid.run({ nodes });
+          for (const b of mermaidBlocks) {
+            const svg = b.querySelector(".mermaid svg");
+            if (svg) {
+              svg.setAttribute("role", "img");
+              svg.setAttribute("aria-label", b.querySelector("figcaption")?.textContent.trim() || "Mermaid diagram");
+            }
+          }
+        }
       } catch {
         // Leave source text readable if diagram script fails to load.
       }
-    };
-    renderMermaidDiagrams(root.dataset.theme || "light");
+    }
+
+    const gvBlocks = byKind("graphviz");
+    if (gvBlocks.length && document.body.dataset.viz) {
+      try {
+        await loadScript(document.body.dataset.viz);
+        if (typeof Viz !== "undefined") {
+          vizInstancePromise ??= Viz.instance();
+          const viz = await vizInstancePromise;
+          for (const b of gvBlocks) {
+            const stage = b.querySelector(".diagram-stage");
+            if (!stage) continue;
+            const engine = b.dataset.diagramEngine || "dot";
+            const opts = isDark
+              ? {
+                  engine,
+                  graphAttributes: { bgcolor: "transparent", color: "#94a3b8", fontcolor: "#e2e8f0" },
+                  nodeAttributes: { color: "#64748b", fillcolor: "#1e293b", fontcolor: "#e2e8f0" },
+                  edgeAttributes: { color: "#94a3b8", fontcolor: "#cbd5e1" },
+                }
+              : {
+                  engine,
+                  graphAttributes: { bgcolor: "transparent", color: "#334155", fontcolor: "#0f172a" },
+                  nodeAttributes: { color: "#475569", fillcolor: "#ffffff", fontcolor: "#0f172a" },
+                  edgeAttributes: { color: "#475569", fontcolor: "#334155" },
+                };
+            const svg = viz.renderSVGElement(b.dataset.diagramSrc || "", opts);
+            svg.setAttribute("role", "img");
+            svg.setAttribute("aria-label", b.querySelector("figcaption")?.textContent.trim() || "Graphviz diagram");
+            stage.replaceChildren(svg);
+          }
+        }
+      } catch {}
+    }
+
+    const nomBlocks = byKind("nomnoml");
+    if (nomBlocks.length && document.body.dataset.nomnoml) {
+      try {
+        if (document.body.dataset.graphre) await loadScript(document.body.dataset.graphre);
+        await loadScript(document.body.dataset.nomnoml);
+        if (typeof nomnoml !== "undefined") {
+          const preamble = isDark
+            ? "#stroke: #94a3b8\n#fill: #1e293b; #0f172a\n#background: transparent\n#font: Inter, system-ui, sans-serif\n"
+            : "#stroke: #334155\n#fill: #ffffff; #f1f5f9\n#background: transparent\n#font: Inter, system-ui, sans-serif\n";
+          for (const b of nomBlocks) {
+            const stage = b.querySelector(".diagram-stage");
+            if (!stage) continue;
+            const src = b.dataset.diagramSrc || "";
+            const hasDirectives = /^#(stroke|fill|background):/m.test(src);
+            const svgStr = nomnoml.renderSvg((hasDirectives ? "" : preamble) + src);
+            stage.innerHTML = svgStr;
+            const svg = stage.querySelector("svg");
+            if (svg) {
+              svg.style.color = isDark ? "#e2e8f0" : "#0f172a";
+              svg.setAttribute("role", "img");
+              svg.setAttribute("aria-label", b.querySelector("figcaption")?.textContent.trim() || "Nomnoml diagram");
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const waveBlocks = byKind("wavedrom");
+    if (waveBlocks.length && document.body.dataset.wavedrom) {
+      try {
+        await loadScript(document.body.dataset.wavedromLight);
+        if (isDark && document.body.dataset.wavedromDark) await loadScript(document.body.dataset.wavedromDark);
+        await loadScript(document.body.dataset.wavedrom);
+        if (typeof wavedrom !== "undefined" && typeof WaveSkin !== "undefined") {
+          waveBlocks.forEach((b, idx) => {
+            const stage = b.querySelector(".diagram-stage");
+            if (!stage) return;
+            const cfg = JSON.parse(b.dataset.diagramSrc || "{}");
+            const themed = { ...cfg, config: { ...(cfg.config || {}), skin: isDark ? "dark" : (cfg.config?.skin || "default") } };
+            const onmlTree = wavedrom.renderAny(idx, themed, WaveSkin);
+            stage.innerHTML = wavedrom.onml.stringify(onmlTree);
+            const svg = stage.querySelector("svg");
+            if (svg) {
+              svg.setAttribute("role", "img");
+              svg.setAttribute("aria-label", b.querySelector("figcaption")?.textContent.trim() || "WaveDrom timing diagram");
+            }
+          });
+        }
+      } catch {}
+    }
+
+    const chartBlocks = byKind("chart");
+    if (chartBlocks.length && document.body.dataset.chartjs) {
+      try {
+        await loadScript(document.body.dataset.chartjs);
+        if (typeof Chart !== "undefined") {
+          const textColor = isDark ? "#cbd5e1" : "#334155";
+          const gridColor = isDark ? "rgba(148, 163, 184, 0.18)" : "rgba(15, 23, 42, 0.1)";
+          for (const b of chartBlocks) {
+            const stage = b.querySelector(".diagram-stage");
+            if (!stage) continue;
+            const prev = chartInstances.get(stage);
+            if (prev) prev.destroy();
+            const cfg = JSON.parse(b.dataset.diagramSrc || "{}");
+            cfg.options ??= {};
+            cfg.options.responsive = true;
+            cfg.options.maintainAspectRatio = true;
+            cfg.options.plugins ??= {};
+            cfg.options.plugins.legend ??= {};
+            cfg.options.plugins.legend.labels = { color: textColor, ...(cfg.options.plugins.legend.labels || {}) };
+            if (!["pie", "doughnut", "polarArea"].includes(cfg.type)) {
+              cfg.options.scales ??= {};
+              for (const axis of ["x", "y"]) {
+                cfg.options.scales[axis] ??= {};
+                cfg.options.scales[axis].ticks = { color: textColor, ...(cfg.options.scales[axis].ticks || {}) };
+                cfg.options.scales[axis].grid = { color: gridColor, ...(cfg.options.scales[axis].grid || {}) };
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.setAttribute("role", "img");
+            canvas.setAttribute("aria-label", b.querySelector("figcaption")?.textContent.trim() || "Chart diagram");
+            stage.replaceChildren(canvas);
+            chartInstances.set(stage, new Chart(canvas, cfg));
+          }
+        }
+      } catch {}
+    }
+  };
+  renderPageDiagrams(root.dataset.theme || "light");
+
+  /* ---- KaTeX Math Rendering (Lazy-loaded only when [stem] / math is present) ---- */
+  const articleEl = document.querySelector(".article-body");
+  const hasMath = Boolean(
+    articleEl?.querySelector(".stemblock") ||
+    (articleEl && /\\\(|\\\[|\$\$/.test(articleEl.textContent))
+  );
+  if (hasMath && document.body.dataset.katexJs && document.body.dataset.katexAuto) {
+    Promise.all([
+      loadStyle(document.body.dataset.katexCss),
+      loadScript(document.body.dataset.katexJs).then(() => loadScript(document.body.dataset.katexAuto)),
+    ]).then(() => {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(articleEl, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+    }).catch(() => {});
   }
 
   /* ---- Code Blocks: Syntax Highlighting (preserving AsciiDoc callouts), Wrap, Copy ---- */
@@ -417,14 +692,41 @@
     header.append(badge, actions);
     block.before(wrapper);
     wrapper.append(header, block);
+    const hlClass = [...(listingBlock?.classList || [])].find((c) => c.startsWith("hl-"));
+    if (hlClass && code) {
+      const targetLines = new Set();
+      for (const part of hlClass.slice(3).split("_")) {
+        const range = part.match(/^(\d+)\.\.(\d+)$/);
+        if (range) {
+          for (let n = Number(range[1]); n <= Number(range[2]); n++) targetLines.add(n);
+        } else if (/^\d+$/.test(part)) {
+          targetLines.add(Number(part));
+        }
+      }
+      if (targetLines.size) {
+        code.innerHTML = code.innerHTML
+          .split("\n")
+          .map((line, idx) => (targetLines.has(idx + 1) ? `<span class="code-line-hl">${line || " "}</span>` : line))
+          .join("\n");
+      }
+    }
   }
 
-  /* ---- Image Expand (Lightbox with Zoom) and Inline Collapse Controls ---- */
+  for (const tbl of document.querySelectorAll(".article-body table:not(.admonitionblock table):not(.colist table):not(.hdlist table)")) {
+    tbl.setAttribute("tabindex", "0");
+    if (!tbl.getAttribute("aria-label") && !tbl.querySelector("caption")) {
+      tbl.setAttribute("aria-label", "Data table");
+    }
+  }
+
+  /* ---- Image & Diagram Expand (Lightbox with Zoom) and Inline Collapse/Expand ---- */
   const imagePreview = document.querySelector(".image-preview");
   const bulkImagesBtn = document.querySelector("[data-images-toggle]");
   const imageToggles = [];
   if (imagePreview?.showModal) {
     const display = imagePreview.querySelector("img");
+    const svgDisplay = imagePreview.querySelector(".diagram-preview-svg");
+    const titleEl = imagePreview.querySelector("#image-preview-title");
     const captionEl = imagePreview.querySelector(".image-preview-caption");
     const zoomLevelEl = imagePreview.querySelector(".image-zoom-level");
     const zoomInBtn = imagePreview.querySelector("[data-zoom-in]");
@@ -435,21 +737,56 @@
 
     function setZoom(next) {
       zoom = Math.min(2.5, Math.max(0.5, Math.round(next * 100) / 100));
-      display.style.transform = zoom === 1 ? "" : `scale(${zoom})`;
+      const tx = zoom === 1 ? "" : `scale(${zoom})`;
+      display.style.transform = tx;
+      if (svgDisplay) svgDisplay.style.transform = tx;
       if (zoomLevelEl) zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
     }
     zoomInBtn?.addEventListener("click", () => setZoom(zoom + 0.25));
     zoomOutBtn?.addEventListener("click", () => setZoom(zoom - 0.25));
     zoomResetBtn?.addEventListener("click", () => setZoom(1));
     display.addEventListener("click", () => setZoom(zoom === 1 ? 1.5 : 1));
+    svgDisplay?.addEventListener("click", () => setZoom(zoom === 1 ? 1.5 : 1));
     imagePreview.addEventListener("keydown", (event) => {
       if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(zoom + 0.25); }
       else if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(zoom - 0.25); }
       else if (event.key === "0") { event.preventDefault(); setZoom(1); }
     });
 
+    for (const fig of diagramBlocks) {
+      const btn = fig.querySelector(".diagram-enlarge-btn");
+      if (!btn) continue;
+      btn.addEventListener("click", () => {
+        opener = btn;
+        const cap = fig.querySelector("figcaption")?.textContent.trim() || `${fig.dataset.diagram || "Diagram"} preview`;
+        if (titleEl) titleEl.textContent = "Diagram preview";
+        if (captionEl) captionEl.textContent = cap;
+        const svg = fig.querySelector("svg");
+        const canvas = fig.querySelector("canvas");
+        if (svg && svgDisplay) {
+          display.hidden = true;
+          display.removeAttribute("src");
+          svgDisplay.hidden = false;
+          const clone = svg.cloneNode(true);
+          clone.removeAttribute("height");
+          clone.style.width = "min(56rem, 86vw)";
+          clone.style.height = "auto";
+          svgDisplay.replaceChildren(clone);
+        } else if (canvas) {
+          if (svgDisplay) { svgDisplay.hidden = true; svgDisplay.replaceChildren(); }
+          display.hidden = false;
+          display.src = canvas.toDataURL("image/png");
+          display.alt = cap;
+        } else {
+          return;
+        }
+        setZoom(1);
+        imagePreview.showModal();
+      });
+    }
+
     for (const image of document.querySelectorAll(".article-body img")) {
-      if (!image.alt || image.closest("a, button")) continue;
+      if (!image.alt || image.closest("a, button, .diagram-block")) continue;
       const frame = document.createElement("span");
       frame.className = "enlargeable-image";
       const collapsedNote = document.createElement("span");
@@ -487,6 +824,9 @@
 
       enlargeBtn.addEventListener("click", () => {
         opener = enlargeBtn;
+        if (titleEl) titleEl.textContent = "Image preview";
+        if (svgDisplay) { svgDisplay.hidden = true; svgDisplay.replaceChildren(); }
+        display.hidden = false;
         display.src = image.currentSrc || image.src;
         display.alt = image.alt;
         if (captionEl) captionEl.textContent = image.alt;
@@ -575,6 +915,12 @@
       } else if (event.key.toLowerCase() === "r" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const readingBtn = document.querySelector("[data-reading-view]");
         if (readingBtn) { event.preventDefault(); readingBtn.click(); }
+      } else if (event.key === "[" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const prev = document.querySelector(".page-link-prev");
+        if (prev?.href) { event.preventDefault(); location.href = prev.href; }
+      } else if (event.key === "]" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const next = document.querySelector(".page-link-next");
+        if (next?.href) { event.preventDefault(); location.href = next.href; }
       }
     });
   }
@@ -775,6 +1121,107 @@
       location.assign(url.href);
     }
   });
+
+  /* ---- DITA Conditional Profiling Switcher & Badges ---- */
+  const condAxes = ["platform", "audience", "product", "edition", "delivery", "otherprops"];
+  const condElements = [...document.querySelectorAll(
+    condAxes.map((a) => `.article-body [data-cond-${a}]`).join(", ")
+  )];
+  const profileBar = document.querySelector(".profile-bar");
+  if (condElements.length && profileBar) {
+    const axisValues = new Map();
+    for (const el of condElements) {
+      if (el.dataset.ditavalFlag && !el.querySelector(":scope > .ditaval-flag-pill")) {
+        const flagPill = document.createElement("span");
+        flagPill.className = "ditaval-flag-pill";
+        flagPill.textContent = el.dataset.ditavalFlag;
+        el.prepend(flagPill);
+      }
+      if (el.dataset.condBadges && !el.querySelector(":scope > .dita-cond-badges, td.content > .dita-cond-badges")) {
+        const badges = document.createElement("span");
+        badges.className = "dita-cond-badges";
+        for (const pair of el.dataset.condBadges.split(",")) {
+          const badge = document.createElement("span");
+          badge.className = "dita-cond-badge";
+          badge.textContent = pair.replace(":", ": ");
+          badges.append(badge);
+        }
+        const host = el.classList.contains("admonitionblock") ? (el.querySelector("td.content") || el) : el;
+        host.prepend(badges);
+      }
+      for (const axis of condAxes) {
+        const raw = el.getAttribute(`data-cond-${axis}`);
+        if (!raw) continue;
+        if (!axisValues.has(axis)) axisValues.set(axis, new Set());
+        for (const val of raw.split(/\s+/).filter(Boolean)) axisValues.get(axis).add(val);
+      }
+    }
+
+    if (axisValues.size) {
+      const state = {};
+      const statusMsg = document.createElement("span");
+      statusMsg.className = "profile-status";
+      statusMsg.setAttribute("role", "status");
+
+      const title = document.createElement("span");
+      title.className = "profile-bar-label";
+      title.textContent = "Filter view:";
+      profileBar.append(title);
+
+      const applyFilters = () => {
+        for (const el of condElements) {
+          let visible = true;
+          for (const [axis, selected] of Object.entries(state)) {
+            if (!selected || selected === "all") continue;
+            const raw = el.getAttribute(`data-cond-${axis}`);
+            if (!raw) continue;
+            const vals = raw.split(/\s+/).filter(Boolean);
+            if (!vals.includes(selected)) { visible = false; break; }
+          }
+          el.hidden = !visible;
+        }
+        for (const tocLink of document.querySelectorAll("#TableOfContents a")) {
+          const targetId = decodeURIComponent((tocLink.hash || "").slice(1));
+          const heading = targetId && document.getElementById(targetId);
+          const sect = heading?.closest(".sect1, .sect2, .sect3, [data-cond-platform], [data-cond-audience], [data-cond-product], [data-cond-edition]");
+          if (tocLink.parentElement) tocLink.parentElement.hidden = Boolean(sect?.hidden);
+        }
+      };
+
+      for (const [axis, valSet] of axisValues.entries()) {
+        const group = document.createElement("div");
+        group.className = "profile-axis-group";
+        const label = document.createElement("label");
+        const selectId = `profile-select-${axis}`;
+        label.htmlFor = selectId;
+        label.textContent = axis.charAt(0).toUpperCase() + axis.slice(1);
+        const select = document.createElement("select");
+        select.id = selectId;
+        const allOpt = new Option("All", "all");
+        select.append(allOpt);
+        const vals = [...valSet].sort();
+        for (const v of vals) {
+          select.append(new Option(v.charAt(0).toUpperCase() + v.slice(1), v));
+        }
+        try {
+          const saved = localStorage.getItem("docs-profile:" + axis);
+          if (saved && vals.includes(saved)) select.value = saved;
+        } catch {}
+        state[axis] = select.value;
+        select.addEventListener("change", () => {
+          state[axis] = select.value;
+          try { localStorage.setItem("docs-profile:" + axis, select.value); } catch {}
+          applyFilters();
+          statusMsg.textContent = select.value === "all" ? `Showing all ${axis} content` : `Filtered ${axis}: ${select.value}`;
+        });
+        group.append(label, select);
+        profileBar.append(group);
+      }
+      profileBar.append(statusMsg);
+      profileBar.hidden = false;
+      applyFilters();
+    }
+  }
 
   /* ---- Right-hand Outline Scroll-Spy ---- */
   const outlineContainer = document.querySelector(".article-outline");

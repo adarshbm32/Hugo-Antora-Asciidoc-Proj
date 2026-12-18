@@ -1,0 +1,71 @@
+= Workflow checklist & fixes
+:page-topic-type: reference
+:page-description: Release-readiness checklist, DITA macro reference table, and quick symptom/cause/remedy troubleshooting for daily authoring.
+
+Use this page during pre-release reviews and whenever `docs-cli check` reports a broken key, transclusion, or map target.
+
+== Release review checklist
+
+* [x] Every topic starts with `= Title` and `:page-topic-type:` (`concept`, `task`, `reference`, or `troubleshooting`)
+* [x] Every page includes `:page-description:` or `[.shortdesc]` for crisp search & `reltable` summaries
+* [x] Repeated variables and links use `keyref:` defined in `site.yml` or `component.yml`
+* [x] Duplicated warnings, prereqs, and CLI steps are transcluded with `conref::` / `conkeyref::`
+* [x] Cross-topic links live in `component.yml` `reltable:` rows instead of brittle manual footer links
+* [x] Internal / legacy blocks carry `[audience=internal]` and `.ditaval` exclusion is verified before publish
+
+== DITA macro & map quick reference
+
+[cols="2,2,3",options="header"]
+|===
+| Feature | Syntax | Purpose
+
+| Key link / value
+| `` `+keyref:guide-install[Label]+` ``
+| Indirect link or versioned text token from `keys:`
+
+| Glossary tooltip
+| `` `+term:reltable[]+` ``
+| Accessible `<abbr>` tooltip from `glossary:`
+
+| Direct transclusion
+| `` `+conref::mod:page.adoc#sec[]+` ``
+| Embed a tagged slice, lines, or section inline
+
+| Indirect transclusion
+| `` `+conkeyref::snippet-key[tag=x]+` ``
+| Combine `keys:` indirection with `` `+conref::+` ``
+
+| Inline condition
+| `` `+cond:platform=linux[chmod +x]+` ``
+| Filterable/excludable inline span inside text
+
+| Relationship map
+| `reltable:` in `component.yml`
+| Auto-generates typed Related Topics cards
+|===
+
+== Common workflow issues
+
+[.symptom]
+****
+`docs-cli check` reports `Unknown DITA keyref` or `Unknown DITA conkeyref key`.
+****
+
+[.cause]
+The key name is missing from both `site.yml` (`keys:`) and the current version's `component.yml`, or belongs to another component version.
+
+[.remedy]
+Define the key under `keys:` in the active `component.yml` (or globally in `site.yml`) and re-run `npx docs-cli check`.
+
+[.symptom]
+****
+The **Filter view** bar does not appear on a page that has `[platform=windows]`.
+****
+
+[.cause]
+Either a `.ditaval` rule excluded `[platform=windows]` at build time (leaving only one static option stripped), or no `data-cond-*` block remains in the final HTML.
+
+[.remedy]
+Inspect `profiling:` / `ditaval:` rules in `site.yml` if you intended runtime filtering instead of static build exclusion.
+
+Next: xref:authoring:versions-and-publish.adoc[Versions & publishing].

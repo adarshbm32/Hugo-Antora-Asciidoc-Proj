@@ -1,0 +1,5 @@
+Viz.js 3.32.0
+Copyright (c) Michael Daines
+License: MIT (https://github.com/mdaines/viz-js)
+
+Contains Graphviz (Eclipse Public License 2.0, https://www.graphviz.org) and Expat (MIT, https://libexpat.github.io) compiled to WebAssembly.

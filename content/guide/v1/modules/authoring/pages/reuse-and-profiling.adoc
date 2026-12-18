@@ -1,0 +1,98 @@
+= Content reuse, keys & profiling
+:page-topic-type: concept
+:page-description: Reuse content across pages with keyref and conref, filter topics by audience or platform, auto-link topics with reltable, and type topics semantically.
+
+[.shortdesc]
+Modular technical documentation works best when every topic stays self-contained, reusable fragments live in one source of truth, and readers can filter instructions to match their own environment.
+
+.How single-source keys, transclusion, profiling, and relationship maps fit together
+[mermaid]
+....
+flowchart LR
+  Keys[site.yml / component.yml keys:] --> Keyref[keyref: & conkeyref:]
+  Src[Shared sections or partials] --> Conref[conref::]
+  Rel[component.yml reltable:] --> Cards[Auto Related Topics + shortdesc]
+  Cond[audience= / platform= blocks] --> Ditaval[Build .ditaval filter]
+  Cond --> Bar[Live reader Filter view bar]
+  Keyref --> Out[Validated HTML & Search JSON]
+  Conref --> Out
+  Cards --> Out
+  Ditaval --> Out
+  Bar --> Out
+....
+
+== Semantic topic typing (`:page-topic-type:`)
+
+Tag any topic header with `:page-topic-type:` (`concept`, `task`, `reference`, or `troubleshooting`) to display a topic-type pill in the article metadata bar, filter by topic type in **Search**, and group links automatically in relationship maps:
+
+[cols="2,3,3",options="header"]
+|===
+| Topic type | Focus | Built-in semantic block roles
+
+| `concept`
+| Explains what something is or how architecture works
+| `[.shortdesc]`, `[.abstract]`
+
+| `task`
+| Step-by-step instructions to complete a procedure
+| `[.prereq]`, `[.steps]`, `[.result]`, `[.postreq]`
+
+| `reference`
+| Scannable specifications, flags, schemas, tables
+| `[.syntax]`, `[.properties]`, `[horizontal]`
+
+| `troubleshooting`
+| Diagnosing errors and applying fixes
+| `[.symptom]`, `[.cause]`, `[.remedy]`
+|===
+
+== Indirect keys (`keyref:`), glossary (`term:`), and `conref::`
+
+Instead of hardcoding brittle URLs or duplicating strings across 20 pages, define reusable mappings in `site.yml` or `component.yml` under `keys:` and `glossary:`:
+
+* **Indirect link or variable (`keyref:`):** `` `+keyref:min-runtime[]+` `` renders keyref:min-runtime[], and `` `+keyref:guide-install[Install guide]+` `` resolves dynamically per component/version -> keyref:guide-install[Install guide].
+* **Glossary tooltip (`term:`):** Inline terms like term:keyref[], term:conref[], term:reltable[], term:ditaval[], and term:shortdesc[] display accessible keyboard-focusable definitions pulled from `glossary:`.
+* **Element transclusion (`conref::` & `conkeyref::`):** Pull a tagged block or named section directly from another file or partial with zero copy-paste:
+
+[source,asciidoc]
+----
+// Pull a tagged block or section directly from another page
+conref::authoring:pages-and-links.adoc[tag=my-slice]
+
+// Pull indirectly through a key defined in component.yml
+conkeyref::prereq-node[lines=1..6]
+----
+
+== Live conditional profiling & `.ditaval` filtering
+
+Tag any paragraph, step list, callout, or section with `[audience=...]`, `[platform=...]`, `[product=...]`, or `[edition=...]`. Select **Platform** or **Audience** in the **Filter view** bar at the top of this article to watch the blocks below adapt instantly:
+
+[platform=windows]
+****
+**Windows setup note:** Double-click `Start Docs.cmd` or run commands in PowerShell (`node bin/cli.mjs preview`).
+****
+
+[platform=linux]
+****
+**Linux / macOS setup note:** Make `.tools/asciidoctor` executable if needed (`chmod +x .tools/asciidoctor`) and run `npm run preview`.
+****
+
+[audience=maintainer]
+TIP: Maintainers can also pass `ditaval: profile.ditaval` (OASIS `.ditaval` XML or YAML) in `site.yml` to completely exclude internal or deprecated variants from production HTML and `index.json` at build time.
+
+== Automated relationship maps (`reltable:`)
+
+Define topic relationships once in `component.yml` (just like DITA `<reltable>`) instead of manually editing `"See also"` links at the bottom of dozens of files:
+
+[source,yaml,highlight="2..5"]
+----
+reltable:
+  - task: setup:install.adoc
+    concept: setup:config.adoc
+    reference: setup:files-and-folders.adoc
+    troubleshooting: authoring:cli-and-search.adoc
+----
+
+Notice the **Related topics** strip automatically generated at the bottom of this page—complete with each topic's `shortdesc` summary!
+
+Next: xref:dita-workflow:workflow-overview.adoc[DITA authoring workflow overview].
